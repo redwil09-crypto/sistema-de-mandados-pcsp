@@ -126,40 +126,47 @@ export default function Auth() {
     }
 
     return (
-        <div className="flex min-h-screen items-center justify-center bg-background-dark px-4 py-12 relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-96 h-96 bg-primary/10 rounded-full blur-[120px] -mr-48 -mt-48 animate-pulse"></div>
-            <div className="absolute bottom-0 left-0 w-96 h-96 bg-primary/5 rounded-full blur-[120px] -ml-48 -mb-48 animate-pulse" style={{ animationDelay: '2s' }}></div>
-
-            <div className={`w-full ${isSignUp ? 'max-w-md' : 'max-w-sm'} space-y-6 relative z-10 transition-all duration-500`}>
-                {!isSignUp && (
-                    <div className="text-center">
-                        <div className="mx-auto flex h-28 w-28 items-center justify-center mb-6">
-                            <img
-                                src="/novo_brasao_lock.png"
-                                alt="Brasão PCSP"
-                                className="h-full w-auto object-contain animate-float tactical-shield-clip drop-shadow-[0_0_8px_rgba(226,232,240,0.6)]"
-                            />
+        <div
+            className="flex min-h-screen items-center justify-center px-4 py-10 relative overflow-hidden"
+            style={{ background: 'radial-gradient(circle at 20% 0%, #2b3138 0%, #1c2026 52%, #13161a 100%)' }}
+        >
+            <div className={`w-full ${isSignUp ? 'max-w-md' : 'max-w-[380px]'} relative z-10 transition-all duration-500`}>
+                <div className="neu-panel p-8 md:p-9 space-y-7">
+                    {!isSignUp && (
+                        <div className="text-center space-y-2">
+                            <p className="text-[11px] font-medium tracking-[0.25em] text-[#7f8997] uppercase">
+                                DIG Jacareí
+                            </p>
+                            <h2 className="text-2xl font-bold tracking-tight text-white">
+                                Capturas
+                            </h2>
+                            <div className="pt-3 flex justify-center">
+                                <img
+                                    src="/novo_brasao_lock.png"
+                                    alt="Brasão PCSP"
+                                    className="h-24 w-auto object-contain tactical-shield-clip drop-shadow-[0_14px_24px_rgba(0,0,0,0.75)]"
+                                />
+                            </div>
                         </div>
-                        <h2 className="text-xl font-black tracking-[0.3em] text-white uppercase italic">
-                            Polícia <span className="text-primary">Civil</span>
-                        </h2>
-                        <p className="mt-1 text-[8px] text-white/30 font-black uppercase tracking-[0.4em]">
-                            Divisão de Inteligência e Capturas
-                        </p>
-                    </div>
-                )}
+                    )}
 
-                <div className="bg-surface-dark/40 backdrop-blur-xl py-8 px-8 rounded-3xl border border-white/5 shadow-2xl relative overflow-hidden">
-                    <div className="flex gap-4 mb-8">
+                    {/* Pill Switcher Neumórfico */}
+                    <div className="neu-inset p-1.5 rounded-full flex gap-1.5">
                         <button
+                            type="button"
                             onClick={() => { setIsSignUp(false); setError(null); }}
-                            className={`flex-1 flex items-center justify-center gap-2 py-3 text-[10px] font-black uppercase tracking-widest rounded-xl transition-all ${!isSignUp ? 'bg-primary text-background-dark shadow-neon-blue' : 'text-white/40 hover:text-white'}`}
+                            className={`flex-1 flex items-center justify-center gap-2 py-2.5 text-xs font-semibold rounded-full transition-all ${
+                                !isSignUp ? 'neu-btn-blue text-white' : 'text-[#8e98a6] hover:text-white'
+                            }`}
                         >
                             <LogIn size={14} /> Entrar
                         </button>
                         <button
+                            type="button"
                             onClick={() => { setIsSignUp(true); setError(null); }}
-                            className={`flex-1 flex items-center justify-center gap-2 py-3 text-[10px] font-black uppercase tracking-widest rounded-xl transition-all ${isSignUp ? 'bg-[#2eb872] text-white shadow-lg shadow-[#2eb872]/20' : 'text-white/40 hover:text-white'}`}
+                            className={`flex-1 flex items-center justify-center gap-2 py-2.5 text-xs font-semibold rounded-full transition-all ${
+                                isSignUp ? 'neu-btn-blue text-white' : 'text-[#8e98a6] hover:text-white'
+                            }`}
                         >
                             <UserPlus size={14} /> Cadastrar
                         </button>
@@ -167,7 +174,7 @@ export default function Auth() {
 
                     <form className="space-y-4" onSubmit={handleAuth}>
                         {error && (
-                            <div className="bg-red-500/10 text-red-500 p-3 rounded-xl flex items-center gap-2 text-[9px] font-black uppercase tracking-widest border border-red-500/20 animate-shake">
+                            <div className="bg-rose-500/10 text-rose-400 p-3 rounded-2xl flex items-center gap-2 text-xs font-semibold border border-rose-500/25">
                                 <AlertCircle size={16} />
                                 {error}
                             </div>
@@ -274,10 +281,10 @@ export default function Auth() {
                             </div>
                         )}
 
-                        <div className="space-y-1">
-                            <label className="block text-[9px] font-black uppercase tracking-widest text-[#2eb872] ml-1">Email Institucional</label>
+                        <div className="space-y-1.5">
+                            <label className="block text-[11px] font-semibold text-[#8e98a6] ml-1">Email institucional</label>
                             <div className="relative group">
-                                <div className="absolute inset-y-0 left-0 flex items-center pl-4 transition-colors group-focus-within:text-[#2eb872] text-white/20">
+                                <div className="absolute inset-y-0 left-0 flex items-center pl-4 text-[#6d7785] group-focus-within:text-[#29b0ff]">
                                     <Mail size={16} />
                                 </div>
                                 <input
@@ -285,22 +292,22 @@ export default function Auth() {
                                     required
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}
-                                    className={`block w-full rounded-xl border ${isSignUp && email && !isInstitutionalEmail ? 'border-red-500/50' : 'border-white/5'} bg-background-dark/50 py-3 pl-11 text-white placeholder:text-white/10 focus:ring-1 focus:ring-[#2eb872]/20 focus:border-[#2eb872]/50 outline-none transition-all text-sm`}
-                                    placeholder="liam.castro@policiacivil.sp.gov.br"
+                                    className="neu-inset block w-full rounded-2xl py-3.5 pl-11 pr-4 text-white placeholder:text-[#525b68] focus:outline-none focus:border-[#29b0ff]/50 transition-all text-sm"
+                                    placeholder="nome@policiacivil.sp.gov.br"
                                 />
                             </div>
                             {isSignUp && email && isInstitutionalEmail && (
-                                <div className="mt-2 flex items-center gap-2 px-3 py-2 rounded-lg bg-[#e6f6ec]/10 border border-[#2eb872]/20 text-[#2eb872] animate-in slide-in-from-top-2 duration-300">
+                                <div className="mt-2 flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-500/10 text-emerald-400">
                                     <CheckCircle2 size={14} />
-                                    <span className="text-[10px] font-bold">Domínio reconhecido: Polícia Civil — SP</span>
+                                    <span className="text-[11px] font-semibold">Domínio Polícia Civil — SP</span>
                                 </div>
                             )}
                         </div>
 
-                        <div className="space-y-1">
-                            <label className="block text-[9px] font-black uppercase tracking-widest text-[#2eb872] ml-1">Senha</label>
+                        <div className="space-y-1.5">
+                            <label className="block text-[11px] font-semibold text-[#8e98a6] ml-1">Senha</label>
                             <div className="relative group">
-                                <div className="absolute inset-y-0 left-0 flex items-center pl-4 transition-colors group-focus-within:text-[#2eb872] text-white/20">
+                                <div className="absolute inset-y-0 left-0 flex items-center pl-4 text-[#6d7785] group-focus-within:text-[#29b0ff]">
                                     <Lock size={16} />
                                 </div>
                                 <input
@@ -308,39 +315,30 @@ export default function Auth() {
                                     required
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
-                                    className="block w-full rounded-xl border border-white/5 bg-background-dark/50 py-3 pl-11 text-white placeholder:text-white/10 focus:ring-1 focus:ring-[#2eb872]/20 focus:border-[#2eb872]/50 outline-none transition-all text-sm"
-                                    placeholder="Senha forte"
+                                    className="neu-inset block w-full rounded-2xl py-3.5 pl-11 pr-4 text-white placeholder:text-[#525b68] focus:outline-none focus:border-[#29b0ff]/50 transition-all text-sm"
+                                    placeholder="••••••••"
                                 />
                             </div>
                         </div>
 
-                        <div className="pt-2">
+                        <div className="pt-4 flex flex-col items-center gap-3">
                             <button
                                 type="submit"
                                 disabled={loading}
-                                className={`group relative w-full overflow-hidden rounded-xl ${isSignUp ? 'bg-[#2eb872]' : 'bg-primary'} py-4 text-[10px] font-black uppercase tracking-[0.2em] ${isSignUp ? 'text-white shadow-lg shadow-[#2eb872]/20' : 'text-background-dark shadow-neon-blue'} transition-all active:scale-95 disabled:opacity-50`}
+                                className="neu-btn-blue h-[68px] w-[68px] rounded-full flex items-center justify-center disabled:opacity-50"
+                                title={isSignUp ? 'Cadastrar' : 'Acessar Sistema'}
                             >
-                                <div className="relative flex items-center justify-center gap-2">
-                                    {loading ? (
-                                        <Loader2 className="animate-spin" size={16} />
-                                    ) : (
-                                        <span>{isSignUp ? 'Cadastrar' : 'Acessar Sistema'}</span>
-                                    )}
-                                </div>
+                                {loading ? (
+                                    <Loader2 className="animate-spin" size={24} />
+                                ) : (
+                                    <Lock size={24} />
+                                )}
                             </button>
+                            <span className="text-xs font-semibold text-white/85">
+                                {isSignUp ? 'Toque para cadastrar' : 'Toque para acessar'}
+                            </span>
                         </div>
                     </form>
-
-                    <div className="mt-6 text-center space-y-3">
-                        <div className="flex items-center gap-3">
-                            <div className="flex-1 h-px bg-white/5"></div>
-                            <span className="text-[7px] font-black uppercase tracking-[0.3em] text-white/20">Criptografia Ponta-a-Ponta</span>
-                            <div className="flex-1 h-px bg-white/5"></div>
-                        </div>
-                        <p className="text-[9px] text-white/20 font-bold leading-relaxed">
-                            USO EXCLUSIVO DA POLÍCIA CIVIL. <br /> TRÁFEGO MONITORADO.
-                        </p>
-                    </div>
                 </div>
             </div>
         </div>

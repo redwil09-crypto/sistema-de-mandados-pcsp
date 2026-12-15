@@ -23,35 +23,36 @@ const Header = ({ title, back = false, onBack, action, showHome = false }: Heade
     };
 
     return (
-        <header className="sticky top-0 z-40 bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-md border-b border-border-light dark:border-white/5 shadow-glass">
-            <div className="flex items-center justify-between px-4 py-3 max-w-7xl mx-auto">
+        <header className="sticky top-0 z-40 px-2 pt-2 pb-1">
+            <div className="neu-panel !rounded-[24px] flex items-center justify-between px-4 py-3 max-w-7xl mx-auto">
                 <div className="flex items-center gap-3 overflow-hidden">
                     {back && (
                         <button
                             onClick={handleBack}
                             type="button"
-                            className="flex items-center justify-center p-2 rounded-lg text-text-secondary-light dark:text-text-secondary-dark hover:text-text-light dark:hover:text-text-dark hover:bg-black/5 dark:hover:bg-white/5 transition-colors active:scale-95"
+                            className="neu-btn h-10 w-10 rounded-full flex items-center justify-center text-text-light dark:text-[#b8c2ce] shrink-0"
+                            title="Voltar"
                         >
-                            <ChevronLeft size={20} />
+                            <ChevronLeft size={18} />
                         </button>
                     )}
 
                     <div className="flex flex-col">
-                        <h1 className="font-display font-bold text-lg leading-none text-text-light dark:text-text-dark uppercase tracking-tight">
+                        <h1 className="font-display font-bold text-base md:text-lg leading-none text-text-light dark:text-white tracking-tight">
                             {title}
                         </h1>
-                        {/* Optional Subtitle or decorative line could go here */}
-                        <div className="h-0.5 w-8 bg-gradient-to-r from-primary to-transparent mt-1 opacity-50"></div>
+                        <div className="h-0.5 w-8 bg-gradient-to-r from-[#29b0ff] to-transparent mt-1.5 opacity-80"></div>
                     </div>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2.5">
                     {showHome && (
                         <Link
                             to="/"
-                            className="p-2 rounded-lg text-text-secondary-light dark:text-text-secondary-dark hover:text-primary hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+                            className="neu-btn h-10 w-10 rounded-full flex items-center justify-center text-text-light dark:text-[#b8c2ce] hover:text-[#29b0ff]"
+                            title="Início"
                         >
-                            <Home size={18} />
+                            <Home size={17} />
                         </Link>
                     )}
                     {action}

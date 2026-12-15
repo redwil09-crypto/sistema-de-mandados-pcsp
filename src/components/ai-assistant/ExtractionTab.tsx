@@ -403,6 +403,32 @@ const ExtractionTab: React.FC<ExtractionTabProps> = ({ onSaveSuccess }) => {
                 extractedData.type?.toUpperCase().includes('CONTRA MANDADO') ||
                 extractedData.regime?.toLowerCase() === 'contramandado';
 
+            const mainLocation = (extractedData.addresses && extractedData.addresses.length > 0)
+                ? extractedData.addresses[0]
+                : '';
+
+            // Geocodificação automática caso latitude/longitude ainda não existam
+            let finalLat = extractedData.latitude;
+            let finalLng = extractedData.longitude;
+            if ((!finalLat || !finalLng) && mainLocation && mainLocation.trim().length >= 8 && !/não informado/i.test(mainLocation)) {
+                try {
+                    const geoQuery = mainLocation.toLowerCase().includes('jacare')
+                        ? mainLocation
+                        : `${mainLocation}, Jacareí, SP`;
+                    const geo = await geocodeAddress(geoQuery);
+                    if (geo) {
+                        finalLat = geo.lat;
+                        finalLng = geo.lng;
+                    }
+                } catch (geoErr) {
+                    console.warn("Geocodificação automática falhou ao salvar:", geoErr);
+                }
+            }
+
+            const finalTacticalSummary = Array.isArray(extractedData.tacticalSummary)
+                ? extractedData.tacticalSummary.join(' | ')
+                : (extractedData.tacticalSummary || '');
+
             const newWarrant: Warrant = {
                 id: warrantId,
                 name: extractedData.name,
@@ -421,15 +447,15 @@ const ExtractionTab: React.FC<ExtractionTabProps> = ({ onSaveSuccess }) => {
                 attachments: attachments,
                 reports: reports,
                 ifoodDocs: ifoodDocs,
-                tags: [],
-                tacticalSummary: extractedData.tacticalSummary || [],
-                location: (extractedData.addresses && extractedData.addresses.length > 0) ? extractedData.addresses[0] : '',
+                tags: Array.isArray(extractedData.tags) ? extractedData.tags : [],
+                tacticalSummary: finalTacticalSummary,
+                location: mainLocation,
                 birthDate: extractedData.birthDate,
                 age: extractedData.age,
                 issuingCourt: extractedData.issuingCourt,
-                latitude: extractedData.latitude,
-                longitude: extractedData.longitude,
-                dpRegion: extractedData.dpRegion || ''
+                latitude: finalLat,
+                longitude: finalLng,
+                dpRegion: extractedData.dpRegion || (mainLocation ? determineDpRegion(mainLocation) : '')
             };
 
             const { success, error, id } = await onAdd(newWarrant);
@@ -476,67 +502,183 @@ const ExtractionTab: React.FC<ExtractionTabProps> = ({ onSaveSuccess }) => {
     return (
         <div className="space-y-6">
             {step === 'input' && (
-                <div className="animate-in fade-in slide-in-from-bottom-4 duration-300 space-y-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <button
-                            onClick={handleVoiceAssistant}
-                            className="col-span-1 sm:col-span-2 py-4 bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-xl shadow-lg border border-white/20 flex items-center justify-center gap-3 active:scale-95 transition-all text-sm font-bold"
-                        >
-                            {isRecording ? <Mic className="animate-pulse" size={24} /> : <Mic size={24} />}
-                            {isRecording ? "OUVINDO..." : "CRIAR MANDADO POR VOZ"}
-                        </button>
-
-                        <div className="border-2 border-dashed border-border-light dark:border-border-dark rounded-xl p-6 flex flex-col items-center justify-center text-center bg-surface-light dark:bg-surface-dark hover:border-primary transition-colors cursor-pointer relative group">
-                            <FileUp size={32} className="text-text-secondary-light dark:text-text-secondary-dark mb-2 group-hover:text-primary transition-colors" />
-                            <p className="font-bold text-text-light dark:text-text-dark text-[11px]">Enviar PDF/DOCX</p>
-                            <input type="file" className="absolute inset-0 opacity-0 cursor-pointer" accept=".pdf,.docx,.jpg,.png,.jpeg" multiple onChange={handleFileUpload} />
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch animate-in fade-in slide-in-from-bottom-4 duration-300">
+                    {/* =========================================================
+                        PAINEL ESQUERDO — CAPTURA POR VOZ, ARQUIVO, FOTO E BNMP
+                       ========================================================= */}
+                    <section className="neu-panel p-7 flex flex-col justify-between gap-6 min-h-[480px]">
+                        {/* Status IA */}
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-text-secondary-light dark:text-[#7f8997]">
+                                    Extração Inteligente
+                                </p>
+                                <h2 className="text-lg font-bold text-text-light dark:text-white mt-0.5">
+                                    Entrada Rápida
+                                </h2>
+                            </div>
+                            <span
+                                className={`px-3 py-1 rounded-full text-[11px] font-bold flex items-center gap-1.5 ${
+                                    hasAi
+                                        ? 'bg-lime-500/15 text-lime-700 dark:text-[#a3e635]'
+                                        : 'bg-black/10 dark:bg-white/5 text-text-secondary-light dark:text-[#8e98a6]'
+                                }`}
+                            >
+                                <Sparkles size={12} />
+                                {hasAi ? 'IA Ativa' : 'Padrão'}
+                            </span>
                         </div>
 
-                        <div className="border-2 border-dashed border-border-light dark:border-border-dark rounded-xl p-6 flex flex-col items-center justify-center text-center bg-surface-light dark:bg-surface-dark hover:border-primary transition-colors cursor-pointer relative group">
-                            <Camera size={32} className="text-text-secondary-light dark:text-text-secondary-dark mb-2 group-hover:text-primary transition-colors" />
-                            <p className="font-bold text-text-light dark:text-text-dark text-[11px]">Tirar Foto</p>
-                            <input type="file" className="absolute inset-0 opacity-0 cursor-pointer" accept="image/*" capture="environment" onChange={handleFileUpload} />
+                        {/* Botão Circular Grande — Criar por Voz */}
+                        <div className="flex flex-col items-center gap-3 py-2">
+                            <button
+                                onClick={handleVoiceAssistant}
+                                style={
+                                    isRecording
+                                        ? {
+                                              background: 'linear-gradient(145deg, #ff4d6d 0%, #dc2626 100%)',
+                                              boxShadow: '0 0 34px rgba(255, 77, 109, 0.65), inset 0 2px 4px rgba(255,255,255,0.4)',
+                                          }
+                                        : {
+                                              background: 'linear-gradient(145deg, #c084fc 0%, #7c3aed 100%)',
+                                              boxShadow: '0 0 30px rgba(192, 132, 252, 0.48), 6px 10px 22px rgba(0,0,0,0.45), inset 0 2px 4px rgba(255,255,255,0.38)',
+                                          }
+                                }
+                                className={`h-[78px] w-[78px] rounded-full flex items-center justify-center text-white transition-all active:scale-95 ${
+                                    isRecording ? 'animate-pulse' : 'hover:brightness-110'
+                                }`}
+                                title="Criar mandado por voz"
+                            >
+                                <Mic size={30} strokeWidth={2.2} />
+                            </button>
+                            <div className="text-center">
+                                <div className="text-sm font-bold text-text-light dark:text-white">
+                                    {isRecording ? 'Ouvindo comando...' : 'Criar por Voz'}
+                                </div>
+                                <div className="text-xs text-text-secondary-light dark:text-[#7f8997]">
+                                    Toque e dite os dados do mandado
+                                </div>
+                            </div>
                         </div>
 
+                        {/* 2 Cartões Quadrados — PDF/DOCX e Câmera */}
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="neu-card p-5 flex flex-col justify-between h-28 cursor-pointer relative group border-l-4 border-l-purple-500">
+                                <div className="neu-btn h-10 w-10 rounded-full flex items-center justify-center text-purple-600 dark:text-[#c084fc]">
+                                    <FileUp size={18} />
+                                </div>
+                                <div>
+                                    <p className="font-bold text-text-light dark:text-white text-sm leading-tight">
+                                        Enviar PDF / DOCX
+                                    </p>
+                                    <p className="text-[11px] text-text-secondary-light dark:text-[#7f8997] mt-0.5">
+                                        1 ou vários arquivos
+                                    </p>
+                                </div>
+                                <input
+                                    type="file"
+                                    className="absolute inset-0 opacity-0 cursor-pointer"
+                                    accept=".pdf,.docx,.jpg,.png,.jpeg"
+                                    multiple
+                                    onChange={handleFileUpload}
+                                />
+                            </div>
+
+                            <div className="neu-card p-5 flex flex-col justify-between h-28 cursor-pointer relative group border-l-4 border-l-cyan-500">
+                                <div className="neu-btn h-10 w-10 rounded-full flex items-center justify-center text-cyan-700 dark:text-[#22d3ee]">
+                                    <Camera size={18} />
+                                </div>
+                                <div>
+                                    <p className="font-bold text-text-light dark:text-white text-sm leading-tight">
+                                        Tirar Foto
+                                    </p>
+                                    <p className="text-[11px] text-text-secondary-light dark:text-[#7f8997] mt-0.5">
+                                        Câmera ou imagem
+                                    </p>
+                                </div>
+                                <input
+                                    type="file"
+                                    className="absolute inset-0 opacity-0 cursor-pointer"
+                                    accept="image/*"
+                                    capture="environment"
+                                    onChange={handleFileUpload}
+                                />
+                            </div>
+                        </div>
+
+                        {/* Sheet Inferior — Base BNMP */}
                         <a
                             href="https://portalbnmp.cnj.jus.br/#/pesquisa-peca"
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="col-span-1 sm:col-span-2 mt-1 py-4 bg-gradient-to-r from-emerald-700 to-teal-600 hover:from-emerald-600 hover:to-teal-500 text-white border border-emerald-400/30 rounded-xl flex items-center justify-center gap-3 transition-all shadow-lg active:scale-95 font-black text-xs sm:text-sm uppercase tracking-widest group"
+                            className="neu-sheet p-4 pt-3 block group transition-all hover:scale-[1.01]"
                         >
-                            <Database size={20} className="text-emerald-100 group-hover:scale-110 transition-transform" />
-                            <span>Consultar Base BNMP</span>
-                            <ExternalLink size={14} className="opacity-70 ml-1 group-hover:opacity-100 transition-opacity" />
+                            <div className="w-10 h-1 rounded-full bg-black/15 dark:bg-white/15 mx-auto mb-3" />
+                            <div className="flex items-center justify-between gap-3">
+                                <div>
+                                    <div className="text-sm font-bold text-text-light dark:text-white flex items-center gap-1.5">
+                                        Base Nacional BNMP
+                                        <ExternalLink size={13} className="text-lime-600 dark:text-[#a3e635]" />
+                                    </div>
+                                    <div className="text-xs text-text-secondary-light dark:text-[#7f8997]">
+                                        Abrir portal oficial CNJ
+                                    </div>
+                                </div>
+                                <span className="neu-btn-lime h-11 w-11 rounded-full flex items-center justify-center shrink-0">
+                                    <Database size={18} />
+                                </span>
+                            </div>
                         </a>
-                    </div>
+                    </section>
 
-                    <div className="relative flex justify-center text-xs uppercase text-text-secondary-light">
-                        <span>Ou cole o texto</span>
-                    </div>
+                    {/* =========================================================
+                        PAINEL DIREITO — COLAR TEXTO & PROCESSAR
+                       ========================================================= */}
+                    <section className="neu-panel p-7 flex flex-col justify-between gap-5 min-h-[480px]">
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-text-secondary-light dark:text-[#7f8997]">
+                                    Texto Livre
+                                </p>
+                                <h2 className="text-lg font-bold text-text-light dark:text-white mt-0.5">
+                                    Colar Mandado
+                                </h2>
+                            </div>
+                            {inputText.trim() && (
+                                <button
+                                    onClick={() => setInputText('')}
+                                    className="neu-btn h-9 px-3.5 rounded-full text-xs font-bold text-red-500"
+                                >
+                                    Limpar
+                                </button>
+                            )}
+                        </div>
 
-                    <div>
                         <textarea
-                            className="w-full h-32 rounded-xl border border-border-light dark:border-border-dark bg-surface-light dark:bg-surface-dark p-3 text-sm focus:ring-2 focus:ring-primary outline-none"
-                            placeholder="Cole o conteúdo do mandado ou número do processo aqui..."
+                            className="neu-inset flex-1 w-full min-h-[260px] rounded-[22px] p-4 text-sm leading-relaxed resize-none focus:outline-none"
+                            placeholder="Cole aqui o texto completo do mandado, decisão ou número do processo CNJ..."
                             value={inputText}
                             onChange={(e) => setInputText(e.target.value)}
                         ></textarea>
+
                         <button
                             onClick={handleTextExtraction}
                             disabled={!inputText.trim()}
-                            className="w-full mt-3 bg-primary disabled:opacity-50 text-white font-bold py-3 rounded-xl shadow-lg flex items-center justify-center gap-2"
+                            className="neu-btn-blue w-full py-4 rounded-full font-bold text-sm flex items-center justify-center gap-2.5 disabled:opacity-40 disabled:cursor-not-allowed"
                         >
-                            <Cpu size={18} /> Processar Dados
+                            <Cpu size={19} /> Processar Dados
                         </button>
-                    </div>
+                    </section>
                 </div>
             )}
 
             {step === 'processing' && (
-                <div className="flex flex-col items-center justify-center py-20 text-center animate-in fade-in duration-500">
-                    <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin mb-4"></div>
-                    <h3 className="text-lg font-bold text-text-light dark:text-text-dark">Processando...</h3>
-                    <p className="text-sm text-text-secondary-light">Identificando tipo de mandado e calculando prazos.</p>
+                <div className="neu-panel max-w-md mx-auto flex flex-col items-center justify-center py-20 px-8 text-center animate-in fade-in duration-500">
+                    <div className="w-14 h-14 border-4 border-[#29b0ff] border-t-transparent rounded-full animate-spin mb-5 shadow-[0_0_20px_rgba(41,176,255,0.45)]"></div>
+                    <h3 className="text-lg font-bold text-text-light dark:text-white">Processando...</h3>
+                    <p className="text-xs text-text-secondary-light dark:text-[#7f8997] mt-1">
+                        Identificando tipo de mandado e calculando prazos.
+                    </p>
                 </div>
             )}
 

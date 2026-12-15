@@ -222,99 +222,107 @@ const AIAssistantPage: React.FC = () => {
     }, [warrants]);
 
     return (
-        <div className="min-h-screen pb-32 bg-background-light dark:bg-background-dark">
-            <Header title="Assistente IA - DIG" back />
+        <div className="min-h-screen pb-16 bg-transparent">
+            <Header title="Assistente IA — DIG" back showHome />
 
-            <div className="px-4 pt-4">
-                <div className="flex bg-surface-light dark:bg-surface-dark p-1 rounded-xl border border-border-light dark:border-border-dark shadow-md">
+            <div className="max-w-5xl mx-auto px-3 md:px-6 pt-5 space-y-6">
+                {/* Pill Switcher Neumórfico com Cores Neon */}
+                <div className="neu-inset p-1.5 rounded-full flex gap-1.5 max-w-xl mx-auto">
                     <button
                         onClick={() => setActiveTab('extraction')}
-                        className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${activeTab === 'extraction' ? 'bg-primary text-white shadow-sm' : 'text-text-secondary-light dark:text-text-secondary-dark'}`}
+                        style={
+                            activeTab === 'extraction'
+                                ? {
+                                      background: 'linear-gradient(145deg, #c084fc 0%, #7c3aed 100%)',
+                                      boxShadow: '0 0 20px rgba(192,132,252,0.5), inset 0 1px 3px rgba(255,255,255,0.4)',
+                                  }
+                                : undefined
+                        }
+                        className={`flex-1 py-2.5 text-xs font-bold rounded-full transition-all ${
+                            activeTab === 'extraction'
+                                ? 'text-white'
+                                : 'text-text-secondary-light dark:text-[#8e98a6] hover:text-text-light dark:hover:text-white'
+                        }`}
                     >
                         Nova Extração
                     </button>
                     <button
                         onClick={() => setActiveTab('database')}
-                        className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all relative ${activeTab === 'database' ? 'bg-primary text-white shadow-sm' : 'text-text-secondary-light dark:text-text-secondary-dark'}`}
+                        className={`flex-1 py-2.5 text-xs font-bold rounded-full transition-all relative ${
+                            activeTab === 'database'
+                                ? 'neu-btn-blue text-white'
+                                : 'text-text-secondary-light dark:text-[#8e98a6] hover:text-text-light dark:hover:text-white'
+                        }`}
                     >
                         Banco de Dados
                         {databaseSelectionCount > 0 && (
-                            <span className="absolute -top-1.5 -right-1.5 bg-blue-600 text-white text-[8px] w-4 h-4 rounded-full flex items-center justify-center border-2 border-surface-light dark:border-surface-dark animate-in zoom-in">
+                            <span className="ml-1.5 inline-flex items-center justify-center bg-black/25 text-white text-[10px] px-1.5 py-0.5 rounded-full">
                                 {databaseSelectionCount}
                             </span>
                         )}
                     </button>
                     <button
                         onClick={() => setActiveTab('files')}
-                        className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${activeTab === 'files' ? 'bg-primary text-white shadow-sm' : 'text-text-secondary-light dark:text-text-secondary-dark'}`}
+                        style={
+                            activeTab === 'files'
+                                ? {
+                                      background: 'linear-gradient(145deg, #22d3ee 0%, #0891b2 100%)',
+                                      boxShadow: '0 0 20px rgba(34,211,238,0.48), inset 0 1px 3px rgba(255,255,255,0.4)',
+                                  }
+                                : undefined
+                        }
+                        className={`flex-1 py-2.5 text-xs font-bold rounded-full transition-all ${
+                            activeTab === 'files'
+                                ? 'text-white'
+                                : 'text-text-secondary-light dark:text-[#8e98a6] hover:text-text-light dark:hover:text-white'
+                        }`}
                     >
-                        ARQUIVOS
+                        Arquivos
                     </button>
                 </div>
-            </div>
 
-            <div className="p-4">
-                {activeTab === 'extraction' && <ExtractionTab key="extraction" onSaveSuccess={handleExtractionSaveSuccess} />}
-                {activeTab === 'database' && (
-                    <DatabaseTab
-                        key="database"
-                        onSelectionChange={handleDatabaseSelectionChange}
-                        onPrintSelected={handlePrintSelected}
-                        onPrintList={handlePrintList}
-                        onPrintDatabaseSplit={handlePrintDatabaseSplit}
-                    />
-                )}
-                {activeTab === 'files' && <FilesTab key="files" />}
-            </div>
-
-            <div className="mt-8 mb-4 p-2 sm:p-4 bg-surface-light/50 dark:bg-surface-dark/50 rounded-2xl border border-border-light dark:border-border-dark">
-                <div className="max-w-md mx-auto flex items-stretch gap-2">
-                    <Link
-                        to="/"
-                        className="flex-1 min-w-0 flex flex-col items-center justify-center gap-1 p-2 rounded-xl bg-gray-500/10 text-gray-600 dark:text-gray-400 transition-all active:scale-95 touch-manipulation hover:bg-gray-500/20"
-                    >
-                        <Home size={20} />
-                        <span className="text-[9px] font-bold uppercase truncate w-full text-center">Início</span>
-                    </Link>
-
+                {/* Conteúdo da Aba */}
+                <div>
+                    {activeTab === 'extraction' && <ExtractionTab key="extraction" onSaveSuccess={handleExtractionSaveSuccess} />}
                     {activeTab === 'database' && (
-                        <>
-                            {databaseSelectionCount > 0 && (
-                                <button
-                                    onClick={() => handlePrintSelected(warrants.filter(w => databaseSelectionCount > 0).map(w => w.id).slice(0, databaseSelectionCount))}
-                                    className="flex-1 min-w-0 flex flex-col items-center justify-center gap-1 p-2 rounded-xl bg-emerald-600 text-white shadow-lg shadow-emerald-500/20 transition-all active:scale-95 touch-manipulation hover:bg-emerald-700 animate-in zoom-in"
-                                >
-                                    <Printer size={20} />
-                                    <span className="text-[9px] font-bold uppercase truncate w-full text-center">Selecionados ({databaseSelectionCount})</span>
-                                </button>
-                            )}
-                            <button
-                                onClick={handlePrintList}
-                                className="flex-1 min-w-0 flex flex-col items-center justify-center gap-1 p-2 rounded-xl bg-gray-500/10 text-gray-600 dark:text-gray-400 transition-all active:scale-95 touch-manipulation hover:bg-gray-500/20"
-                            >
-                                <ListTodo size={20} />
-                                <span className="text-[9px] font-bold uppercase truncate w-full text-center">Imprimir Lista</span>
-                            </button>
-                            <button
-                                onClick={handlePrintDatabaseSplit}
-                                className="flex-1 min-w-0 flex flex-col items-center justify-center gap-1 p-2 rounded-xl bg-blue-600 text-white shadow-lg shadow-blue-500/20 transition-all active:scale-95 touch-manipulation hover:bg-blue-700"
-                            >
-                                <Printer size={20} />
-                                <span className="text-[9px] font-bold uppercase truncate w-full text-center">Tudo</span>
-                            </button>
-                        </>
+                        <DatabaseTab
+                            key="database"
+                            onSelectionChange={handleDatabaseSelectionChange}
+                            onPrintSelected={handlePrintSelected}
+                            onPrintList={handlePrintList}
+                            onPrintDatabaseSplit={handlePrintDatabaseSplit}
+                        />
                     )}
-
-                    {activeTab === 'extraction' && (
-                        <div className="flex-1"></div>
-                    )}
-
-                    {activeTab === 'files' && (
-                        <div className="flex-1"></div>
-                    )}
+                    {activeTab === 'files' && <FilesTab key="files" />}
                 </div>
-                <BottomNav />
+
+                {/* Ações de Impressão (somente na aba Banco de Dados) */}
+                {activeTab === 'database' && (
+                    <div className="neu-panel !rounded-full p-2.5 max-w-md mx-auto flex items-center justify-center gap-2.5">
+                        {databaseSelectionCount > 0 && (
+                            <button
+                                onClick={() => handlePrintSelected(warrants.filter(() => databaseSelectionCount > 0).map(w => w.id).slice(0, databaseSelectionCount))}
+                                className="neu-btn-lime flex-1 py-2.5 px-4 rounded-full text-xs font-bold flex items-center justify-center gap-2"
+                            >
+                                <Printer size={15} /> Selecionados ({databaseSelectionCount})
+                            </button>
+                        )}
+                        <button
+                            onClick={handlePrintList}
+                            className="neu-btn flex-1 py-2.5 px-4 rounded-full text-xs font-bold text-text-light dark:text-[#cbd5e1] flex items-center justify-center gap-2"
+                        >
+                            <ListTodo size={15} className="text-[#29b0ff]" /> Lista
+                        </button>
+                        <button
+                            onClick={handlePrintDatabaseSplit}
+                            className="neu-btn-blue flex-1 py-2.5 px-4 rounded-full text-xs font-bold flex items-center justify-center gap-2"
+                        >
+                            <Printer size={15} /> Tudo
+                        </button>
+                    </div>
+                )}
             </div>
+            <BottomNav />
         </div>
     );
 };

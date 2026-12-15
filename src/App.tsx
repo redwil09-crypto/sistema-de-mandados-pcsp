@@ -279,7 +279,7 @@ function AppContent({ session, isDark, toggleTheme }: { session: Session; isDark
     }
 
     return (
-        <div className="min-h-screen bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark transition-colors duration-200">
+        <div className="min-h-screen bg-transparent text-[#1f242b] dark:text-[#eef2f6] transition-colors duration-200">
             <ScrollToTop />
             <Toaster richColors position="top-right" />
 

@@ -1,16 +1,18 @@
-
-import React, { useState, useMemo } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import React, { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
-    Search, Sun, Moon, Bell, Gavel, Baby, FilePlus,
-    BarChart2, Route as RouteIcon, Siren, ChevronRight,
-    Activity, CalendarClock, X, CheckCircle, Bot, Shield
+    Search,
+    Sun,
+    Moon,
+    Bell,
+    Gavel,
+    Baby,
+    Plus,
+    Route as RouteIcon,
+    MapPin,
+    Bot,
 } from 'lucide-react';
-import { generateWarrantPDF } from '../services/pdfReportService';
-import { Warrant } from '../types';
-import WarrantCard from '../components/WarrantCard';
 import { useWarrants } from '../contexts/WarrantContext';
-import { supabase } from '../supabaseClient';
 
 interface HomePageProps {
     isDark: boolean;
@@ -19,191 +21,262 @@ interface HomePageProps {
     hasNotifications?: boolean;
 }
 
-const HomePage = ({ isDark, toggleTheme, onToggleNotifications, hasNotifications }: HomePageProps) => {
-    const { warrants, updateWarrant, deleteWarrant, routeWarrants, toggleRouteWarrant } = useWarrants();
+const HomePage: React.FC<HomePageProps> = ({
+    isDark,
+    toggleTheme,
+    onToggleNotifications,
+    hasNotifications,
+}) => {
     const navigate = useNavigate();
+    const {
+        warrants,
+        prisonWarrants,
+        searchWarrants,
+        priorityWarrants,
+        routeWarrants,
+    } = useWarrants();
 
-    const handleSearch = (e: React.KeyboardEvent<HTMLInputElement>) => {
-        if (e.key === 'Enter') {
-            navigate(`/advanced-search?q=${encodeURIComponent(e.currentTarget.value)}`);
-        }
+    const [searchQuery, setSearchQuery] = useState('');
+
+    const openCount = useMemo(() => {
+        return warrants.filter(w => (w.status || '').toUpperCase().trim() === 'EM ABERTO').length;
+    }, [warrants]);
+
+    const handleSearchSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        navigate(`/advanced-search?q=${encodeURIComponent(searchQuery.trim())}`);
     };
 
-    // Calculate priority warrants from all warrants
-    const priorityWarrants = warrants.filter(w => (w as any).tags?.includes('Urgente') || (w as any).tags?.includes('Ofício de Cobrança'));
-    const urgentCount = priorityWarrants.filter(w => (w as any).tags?.includes('Urgente')).length;
-    const oficioCount = priorityWarrants.filter(w => (w as any).tags?.includes('Ofício de Cobrança')).length;
-
-
-
     return (
-        <div className="min-h-screen pb-20 relative">
-
-            <header className="sticky top-0 z-40 bg-background-light dark:bg-background-dark px-4 py-4 pb-2">
-                <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center gap-3">
-                        <div>
-                            <h1 className="text-lg font-black text-text-light dark:text-text-dark uppercase tracking-widest leading-none">Polícia Civil</h1>
-                            <p className="text-[8px] font-black text-text-secondary-light/60 dark:text-text-dark/50 tracking-[0.2em] uppercase mt-1">Sistema de Mandados</p>
-                        </div>
-                    </div>
-                    <div className="flex items-center gap-2">
+        <div className="min-h-[calc(100vh-2rem)] py-4 md:py-8 px-1 md:px-6 max-w-[1040px] mx-auto flex flex-col justify-center">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 xl:gap-8 items-stretch">
+                {/* =========================================================
+                    PAINEL 1 — HERO DIG JACAREÍ + BUSCA + BOTÃO NOVO REGISTRO
+                   ========================================================= */}
+                <section className="neu-panel p-7 md:p-9 flex flex-col justify-between min-h-[560px]">
+                    {/* Top icons */}
+                    <div className="flex items-center justify-between">
                         <button
                             onClick={toggleTheme}
-                            className="p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors text-text-light dark:text-text-dark"
                             aria-label="Alternar tema"
+                            className="neu-btn h-11 w-11 rounded-full flex items-center justify-center text-slate-600 dark:text-[#8e98a6]"
                         >
-                            {isDark ? <Sun size={24} /> : <Moon size={24} />}
+                            {isDark ? <Sun size={18} /> : <Moon size={18} />}
                         </button>
+
                         <button
                             onClick={() => onToggleNotifications?.()}
-                            className={`relative rounded-full p-2 hover:bg-black/5 dark:hover:bg-white/10 transition-colors`}
+                            aria-label="Notificações"
+                            className="neu-btn h-11 w-11 rounded-full flex items-center justify-center text-slate-600 dark:text-[#8e98a6] relative"
                         >
-                            <Bell size={24} />
-                            {hasNotifications && <span className="absolute top-2 right-2 h-2.5 w-2.5 rounded-full bg-orange-500 border-2 border-background-light dark:border-background-dark animate-pulse"></span>}
+                            <Bell size={18} />
+                            {hasNotifications && (
+                                <span className="absolute top-2.5 right-2.5 h-2.5 w-2.5 rounded-full bg-red-500 shadow-[0_0_8px_#ef4444]" />
+                            )}
                         </button>
                     </div>
-                </div>
 
-                <div className="relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary-light/60 dark:text-text-secondary-dark/80" size={20} />
-                    <input
-                        type="text"
-                        placeholder="Nome, RG, endereço, crime, nº mandado..."
-                        onKeyDown={handleSearch}
-                        className="w-full rounded-xl border border-border-light dark:border-white/20 bg-surface-light dark:bg-surface-dark py-3.5 pl-10 pr-4 text-sm shadow-sm placeholder:text-text-secondary-light/60 dark:placeholder:text-gray-400 focus:ring-2 focus:ring-primary/20 transition-all"
-                    />
-                </div>
-            </header>
+                    {/* Monumental Count + Brasão */}
+                    <div className="text-center my-4 space-y-1.5">
+                        <p className="text-[11px] font-semibold tracking-[0.24em] uppercase text-slate-500 dark:text-[#7f8997]">
+                            DIG Jacareí
+                        </p>
+                        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+                            Capturas
+                        </h1>
 
-            <main className="px-4 py-2 space-y-6">
-                <div className="grid grid-cols-2 gap-3">
-                    <Link to="/warrant-list" className="group flex flex-col gap-3 rounded-2xl bg-surface-light p-4 shadow-md transition-all active:scale-[0.98] dark:bg-surface-dark border border-transparent hover:border-blue-500 hover:shadow-[0_0_25px_rgba(59,130,246,0.6)]">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400 group-hover:shadow-neon-blue-card transition-shadow">
-                            <Gavel size={24} />
-                        </div>
-                        <div>
-                            <h3 className="font-bold text-text-light dark:text-text-dark">Mandados de Prisão</h3>
-                            <p className="text-xs text-text-secondary-light dark:text-text-secondary-dark">Todos os mandados</p>
-                        </div>
-                    </Link>
-
-                    <Link to="/minor-search" className="group flex flex-col gap-3 rounded-2xl bg-surface-light p-4 shadow-md transition-all active:scale-[0.98] dark:bg-surface-dark border border-transparent hover:border-orange-500 hover:shadow-[0_0_25px_rgba(249,115,22,0.6)]">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 text-orange-600 dark:bg-orange-500/10 dark:text-orange-500 group-hover:shadow-neon-orange-card transition-shadow">
-                            <Baby size={24} />
-                        </div>
-                        <div>
-                            <h3 className="font-bold text-text-light dark:text-text-dark">Busca de Menores</h3>
-                            <p className="text-xs text-text-secondary-light/70 dark:text-text-dark/60">Busca e Apreensão</p>
-                        </div>
-                    </Link>
-
-                    <Link to="/new-warrant" className="group flex flex-col gap-3 rounded-2xl bg-surface-light p-4 shadow-md transition-all active:scale-[0.98] dark:bg-surface-dark border border-transparent hover:border-green-500 hover:shadow-[0_0_25px_rgba(34,197,94,0.6)]">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-50 text-green-600 dark:bg-green-500/10 dark:text-green-500 group-hover:shadow-neon-green-card transition-shadow">
-                            <FilePlus size={24} />
-                        </div>
-                        <div>
-                            <h3 className="font-bold text-text-light dark:text-text-dark">Novo</h3>
-                            <p className="text-xs text-text-secondary-light/70 dark:text-text-dark/60">Registrar mandado</p>
-                        </div>
-                    </Link>
-
-
-
-                    <Link to="/stats" className="group flex flex-col gap-3 rounded-2xl bg-surface-light p-4 shadow-md transition-all active:scale-[0.98] dark:bg-surface-dark border border-transparent hover:border-yellow-500 hover:shadow-[0_0_25px_rgba(234,179,8,0.6)]">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-yellow-50 text-yellow-600 dark:bg-yellow-500/10 dark:text-yellow-500 group-hover:shadow-neon-yellow-card transition-shadow">
-                            <BarChart2 size={24} />
-                        </div>
-                        <div>
-                            <h3 className="font-bold text-text-light dark:text-text-dark">Estatística</h3>
-                            <p className="text-xs text-text-secondary-light/70 dark:text-text-dark/60">Análise de BI</p>
-                        </div>
-                    </Link>
-
-                    <Link to="/route-planner" className="group flex flex-col gap-3 rounded-2xl bg-surface-light p-4 shadow-md transition-all active:scale-[0.98] dark:bg-surface-dark border border-transparent hover:border-cyan-500 hover:shadow-[0_0_25px_rgba(6,182,212,0.6)] relative">
-                        {routeWarrants.length > 0 && (
-                            <span className="absolute top-3 right-3 flex h-5 w-5 items-center justify-center rounded-full bg-cyan-600 text-[10px] font-bold text-white shadow-lg animate-bounce">
-                                {routeWarrants.length}
+                        <div className="pt-3 flex items-baseline justify-center gap-2">
+                            <span className="text-[84px] md:text-[92px] leading-none font-extralight tracking-tight text-slate-900 dark:text-white tabular-nums">
+                                {openCount}
                             </span>
-                        )}
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-50 text-cyan-600 dark:bg-cyan-500/10 dark:text-cyan-400 group-hover:shadow-neon-cyan-card transition-shadow">
-                            <RouteIcon size={24} />
+                            <span className="text-sm font-medium text-slate-500 dark:text-[#7f8997]">
+                                em aberto
+                            </span>
                         </div>
-                        <div>
-                            <h3 className="font-bold text-text-light dark:text-text-dark">Roteiro</h3>
-                            <p className="text-xs text-text-secondary-light/70 dark:text-text-dark/60">Planejar diligência</p>
-                        </div>
-                    </Link>
 
-                    <Link to="/ai-assistant" className="group flex flex-col gap-3 rounded-2xl bg-gradient-to-br from-blue-500/5 to-cyan-500/10 p-4 shadow-sm transition-all active:scale-[0.98] dark:from-surface-dark dark:to-surface-dark-elevated border border-blue-500/30 hover:border-blue-500 hover:shadow-[0_0_25px_rgba(59,130,246,0.6)]">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500 text-white shadow-lg shadow-blue-500/20">
-                            <Bot size={24} />
+                        <div className="pt-2 flex justify-center">
+                            <img
+                                src="./brasao_pcsp_nova.png"
+                                alt="Brasão PCSP"
+                                className="h-20 w-auto object-contain opacity-85 drop-shadow-[0_12px_20px_rgba(0,0,0,0.45)]"
+                                onError={e => {
+                                    (e.currentTarget as HTMLImageElement).style.display = 'none';
+                                }}
+                            />
                         </div>
-                        <div>
-                            <h3 className="font-bold text-text-light dark:text-text-dark">Assistente IA</h3>
-                            <p className="text-xs text-text-secondary-light/70 dark:text-text-dark/60 tracking-tight">Extração e Voz</p>
-                        </div>
-                    </Link>
-                </div>
+                    </div>
 
-                {/* Duty Summary Card */}
-                <Link to="/priority-list" className="block mt-4 rounded-2xl bg-surface-light p-4 transition-all active:scale-[0.98] dark:bg-surface-dark border border-red-500 dark:border-red-500/80 shadow-[0_0_15px_rgba(239,68,68,0.5)] dark:shadow-[0_0_20px_rgba(239,68,68,0.4)] relative overflow-hidden group">
-                    <div className="absolute -right-6 -top-6 h-28 w-28 rounded-full bg-red-500/20 blur-xl opacity-100 transition-opacity"></div>
-                    <div className="relative z-10 flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-500 border border-red-500/40 dark:border-red-500/30 transition-colors">
-                                <Siren size={24} />
+                    {/* Clean Original Search Input */}
+                    <form onSubmit={handleSearchSubmit} className="w-full my-3">
+                        <div className="relative">
+                            <Search
+                                size={16}
+                                className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 dark:text-[#7f8997]"
+                            />
+                            <input
+                                type="text"
+                                value={searchQuery}
+                                onChange={e => setSearchQuery(e.target.value)}
+                                placeholder="Buscar nome, RG, processo..."
+                                className="neu-inset w-full rounded-full py-3 pl-11 pr-4 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-[#66707d] focus:outline-none"
+                            />
+                        </div>
+                    </form>
+
+                    {/* Primary Glowing Blue Button -> Novo Registro */}
+                    <div className="flex flex-col items-center gap-2.5 pt-2">
+                        <button
+                            onClick={() => navigate('/new-warrant')}
+                            className="neu-btn-blue h-[72px] w-[72px] rounded-full flex items-center justify-center"
+                            title="Registrar novo mandado"
+                        >
+                            <Plus size={30} strokeWidth={2.4} />
+                        </button>
+                        <span className="text-xs font-semibold text-slate-700 dark:text-white/90">
+                            Novo Registro
+                        </span>
+                    </div>
+                </section>
+
+                {/* =========================================================
+                    PAINEL 2 — OS 4 ESSENCIAIS + MODO PATRULHA ORIGINAL
+                   ========================================================= */}
+                <section className="neu-panel p-7 md:p-9 flex flex-col justify-between min-h-[560px] gap-6">
+                    {/* Clean Status Strip */}
+                    <div>
+                        <p className="text-xs font-semibold text-slate-700 dark:text-white/90 mb-3.5">
+                            Resumo
+                        </p>
+                        <div className="grid grid-cols-3 gap-3">
+                            <div>
+                                <div className="text-[11px] text-slate-500 dark:text-[#7f8997]">Prisão</div>
+                                <div className="text-xl font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums">
+                                    {prisonWarrants.length}
+                                </div>
                             </div>
                             <div>
-                                <h2 className="font-bold text-text-light dark:text-text-dark">Prioridades</h2>
-                                <p className="text-xs text-text-secondary-light dark:text-text-secondary-dark">
-                                    {urgentCount} Urgentes &bull; {oficioCount} Cobranças
-                                </p>
+                                <div className="text-[11px] text-slate-500 dark:text-[#7f8997]">Menores</div>
+                                <div className="text-xl font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums">
+                                    {searchWarrants.length}
+                                </div>
                             </div>
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <div className="text-right">
-                                <span className="block text-xs font-bold text-red-600 dark:text-red-500 uppercase tracking-wider group-hover:scale-105 transition-transform">Atenção</span>
-                            </div>
-                            <ChevronRight size={20} className="text-gray-500 dark:text-gray-400 group-hover:translate-x-1 transition-transform" />
+                            <button
+                                onClick={() => navigate('/priority-list')}
+                                className="text-left group"
+                            >
+                                <div className="text-[11px] text-slate-600 dark:text-[#7f8997] group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors">
+                                    Prioridades
+                                </div>
+                                <div className="text-xl font-bold text-red-600 dark:text-red-400 mt-0.5 tabular-nums">
+                                    {priorityWarrants.length}
+                                </div>
+                            </button>
                         </div>
                     </div>
-                </Link>
 
-                <div>
-                    <div className="flex items-center justify-between mb-3">
-                        <h2 className="font-bold text-text-light dark:text-text-dark flex items-center gap-2">
-                            <Activity size={18} className="text-secondary" /> Recentes
-                        </h2>
-                        <Link to="/recents" className="text-xs font-bold bg-secondary/10 text-secondary px-3 py-1.5 rounded-full hover:bg-secondary/20 transition-colors">
-                            Ver todos
-                        </Link>
+                    {/* 4 Essential Square Cards — Azul, Vermelho, Verde-Limão e Cinza/Azul */}
+                    <div>
+                        <p className="text-xs font-semibold text-slate-700 dark:text-white/90 mb-3.5">
+                            Acesso rápido
+                        </p>
+                        <div className="grid grid-cols-2 gap-4">
+                            <button
+                                onClick={() => navigate('/warrant-list')}
+                                className="neu-card p-5 text-left flex flex-col justify-between h-32 border-l-4 border-l-blue-600 dark:border-l-[#29b0ff]"
+                                style={{ backgroundImage: 'linear-gradient(145deg, rgba(37,99,235,0.12), transparent 70%)' }}
+                            >
+                                <div className="neu-btn h-10 w-10 rounded-full flex items-center justify-center text-blue-700 dark:text-[#29b0ff]">
+                                    <Gavel size={18} />
+                                </div>
+                                <div>
+                                    <div className="text-sm font-bold text-[#14171c] dark:text-white">
+                                        Mandados
+                                    </div>
+                                    <div className="text-xs text-[#383c38] dark:text-[#8c96a4] mt-0.5">
+                                        {prisonWarrants.length} registros
+                                    </div>
+                                </div>
+                            </button>
+
+                            <button
+                                onClick={() => navigate('/minor-search')}
+                                className="neu-card p-5 text-left flex flex-col justify-between h-32 border-l-4 border-l-red-600 dark:border-l-red-500"
+                                style={{ backgroundImage: 'linear-gradient(145deg, rgba(220,38,38,0.12), transparent 70%)' }}
+                            >
+                                <div className="neu-btn h-10 w-10 rounded-full flex items-center justify-center text-red-700 dark:text-red-400">
+                                    <Baby size={18} />
+                                </div>
+                                <div>
+                                    <div className="text-sm font-bold text-[#14171c] dark:text-white">
+                                        Menores
+                                    </div>
+                                    <div className="text-xs text-[#383c38] dark:text-[#8c96a4] mt-0.5">
+                                        {searchWarrants.length} buscas
+                                    </div>
+                                </div>
+                            </button>
+
+                            <button
+                                onClick={() => navigate('/route-planner')}
+                                className="neu-card p-5 text-left flex flex-col justify-between h-32 border-l-4 border-l-lime-600 dark:border-l-lime-400"
+                                style={{ backgroundImage: 'linear-gradient(145deg, rgba(132,204,22,0.16), transparent 70%)' }}
+                            >
+                                <div className="neu-btn h-10 w-10 rounded-full flex items-center justify-center text-lime-800 dark:text-lime-400">
+                                    <RouteIcon size={18} />
+                                </div>
+                                <div>
+                                    <div className="text-sm font-bold text-[#14171c] dark:text-white">
+                                        Roteiro
+                                    </div>
+                                    <div className="text-xs text-[#383c38] dark:text-[#8c96a4] mt-0.5">
+                                        {routeWarrants.length} na rota
+                                    </div>
+                                </div>
+                            </button>
+
+                            <button
+                                onClick={() => navigate('/map')}
+                                className="neu-card p-5 text-left flex flex-col justify-between h-32 border-l-4 border-l-amber-700 dark:border-l-amber-300"
+                                style={{ backgroundImage: 'linear-gradient(145deg, rgba(217,178,118,0.22), transparent 70%)' }}
+                            >
+                                <div className="neu-btn h-10 w-10 rounded-full flex items-center justify-center text-amber-900 dark:text-amber-300">
+                                    <MapPin size={18} />
+                                </div>
+                                <div>
+                                    <div className="text-sm font-bold text-[#14171c] dark:text-white">
+                                        Mapa
+                                    </div>
+                                    <div className="text-xs text-[#383c38] dark:text-[#8c96a4] mt-0.5">
+                                        Operacional
+                                    </div>
+                                </div>
+                            </button>
+                        </div>
                     </div>
-                    <div className="space-y-3">
-                        {[...warrants]
-                            .sort((a, b) => {
-                                const dateA = a.updatedAt || a.createdAt || '';
-                                const dateB = b.updatedAt || b.createdAt || '';
-                                return dateB.localeCompare(dateA);
-                            })
-                            .slice(0, 3)
-                            .map((warrant) => (
-                                <WarrantCard
-                                    key={warrant.id}
-                                    data={warrant}
-                                    onDelete={deleteWarrant}
-                                    onRouteToggle={toggleRouteWarrant}
-                                    isPlanned={routeWarrants.includes(warrant.id)}
-                                    onPrint={(e) => {
-                                        e.preventDefault();
-                                        e.stopPropagation();
-                                        generateWarrantPDF(warrant, updateWarrant);
-                                    }}
-                                />
-                            ))}
-                    </div>
-                </div>
-            </main>
+
+                    {/* Bottom Elevated Sheet — Extração de Mandados */}
+                    <button
+                        type="button"
+                        onClick={() => navigate('/ai-assistant?tab=extraction')}
+                        className="neu-sheet p-5 pt-3.5 mt-auto w-full text-left transition-all hover:scale-[1.01] group"
+                    >
+                        <div className="w-10 h-1 rounded-full bg-black/15 dark:bg-white/15 mx-auto mb-3.5" />
+                        <div className="flex items-center justify-between gap-3">
+                            <div>
+                                <div className="text-sm font-bold text-[#1f242b] dark:text-white group-hover:text-[#29b0ff] transition-colors">
+                                    Extração de Mandados
+                                </div>
+                                <div className="text-xs text-[#595e58] dark:text-[#7f8997] mt-0.5">
+                                    Extrair dados de PDF automaticamente
+                                </div>
+                            </div>
+                            <span className="neu-btn-blue h-12 w-12 rounded-full flex items-center justify-center shrink-0">
+                                <Bot size={20} />
+                            </span>
+                        </div>
+                    </button>
+                </section>
+            </div>
         </div>
     );
 };

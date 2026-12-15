@@ -23,33 +23,26 @@ const WarrantCard = ({ data, onPrint, isPlanned, onRouteToggle, onFinalize, onDe
     const isCounterWarrant = (data.regime && data.regime.toLowerCase() === 'contramandado') || (data.type && data.type.toLowerCase().includes('contramandado'));
     const isPriority = (data.tags || []).some(t => ['Urgente', 'Ofício de Cobrança'].includes(t));
 
-    let hoverClasses = 'hover:border-blue-500 hover:shadow-[0_0_25px_rgba(59,130,246,0.6)]';
-    let stripeClasses = 'bg-blue-600 shadow-[2px_0_15px_rgba(37,99,235,0.6)]';
+    let stripeClasses = 'bg-[#22a7ff]';
 
     if (isSearch) {
-        hoverClasses = 'hover:border-orange-500 hover:shadow-[0_0_25px_rgba(249,115,22,0.6)]';
-        stripeClasses = 'bg-orange-600 shadow-[2px_0_15px_rgba(234,88,12,0.6)]';
+        stripeClasses = 'bg-red-500';
     } else if (isCounterWarrant) {
-        hoverClasses = 'hover:border-emerald-500 hover:shadow-[0_0_25px_rgba(16,185,129,0.6)] border-emerald-500/30';
-        stripeClasses = 'bg-emerald-500 shadow-[2px_0_15px_rgba(16,185,129,0.6)]';
+        stripeClasses = 'bg-lime-500';
     }
 
-    // Border highlight for priority without pulse
     if (isPriority && data.status === 'EM ABERTO') {
-        hoverClasses = 'hover:border-red-500 hover:shadow-[0_0_30px_rgba(239,68,68,0.4)] border-red-500/30';
+        stripeClasses = 'bg-red-600';
     }
 
     return (
         <Link
             to={`/warrant-detail/${data.id}`}
-            className={`group block relative overflow-hidden rounded-lg bg-surface-light dark:bg-surface-dark border border-border-light dark:border-white/10 transition-all duration-300 shadow-sm ${hoverClasses}`}
+            className={`neu-card group block relative overflow-hidden !rounded-[24px] ${isPriority && data.status === 'EM ABERTO' ? 'ring-1 ring-red-500/40' : ''}`}
             {...props}
         >
             {/* Type Indicator Strip (Left Border) */}
             <div className={`absolute left-0 top-0 bottom-0 w-1.5 transition-colors duration-300 ${stripeClasses}`}></div>
-
-            {/* Hover Tech Pattern Overlay */}
-            <div className="absolute inset-0 bg-grid-pattern opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
 
             {/* Custom Priority Badge Overlay (Fixed/Static) */}
             {isPriority && data.status === 'EM ABERTO' && (
@@ -100,14 +93,14 @@ const WarrantCard = ({ data, onPrint, isPlanned, onRouteToggle, onFinalize, onDe
 
                         <div className="flex items-center gap-2 shrink-0">
                             {/* Action Buttons (Hover Only on Desktop, Always on Mobile if needed) */}
-                            <div className="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                            <div className="flex items-center gap-1.5 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
                                 {onFinalize && (
                                     <button
                                         onClick={(e) => { e.preventDefault(); e.stopPropagation(); onFinalize(e, data); }}
-                                        className="p-1.5 text-success hover:bg-success/10 rounded-md transition-colors"
+                                        className="neu-btn h-8 w-8 rounded-full flex items-center justify-center text-lime-600 dark:text-lime-400"
                                         title="Marcar como Cumprido"
                                     >
-                                        <CheckCircle size={16} />
+                                        <CheckCircle size={15} />
                                     </button>
                                 )}
                                 {onDelete && (
@@ -116,10 +109,10 @@ const WarrantCard = ({ data, onPrint, isPlanned, onRouteToggle, onFinalize, onDe
                                             e.preventDefault(); e.stopPropagation();
                                             if (window.confirm("Deseja realmente excluir este mandado?")) onDelete(data.id);
                                         }}
-                                        className="p-1.5 text-risk-high hover:bg-risk-high/10 rounded-md transition-colors"
+                                        className="neu-btn h-8 w-8 rounded-full flex items-center justify-center text-red-600 dark:text-red-400"
                                         title="Excluir"
                                     >
-                                        <Trash2 size={16} />
+                                        <Trash2 size={15} />
                                     </button>
                                 )}
                             </div>
@@ -210,9 +203,9 @@ const WarrantCard = ({ data, onPrint, isPlanned, onRouteToggle, onFinalize, onDe
                             {onRouteToggle && (
                                 <button
                                     onClick={(e) => { e.preventDefault(); e.stopPropagation(); onRouteToggle(data.id); }}
-                                    className={`p-2 rounded-lg transition-all ${isPlanned
-                                        ? 'bg-primary text-white shadow-neon-blue'
-                                        : 'text-text-muted hover:text-primary hover:bg-white/5'
+                                    className={`h-9 w-9 rounded-full flex items-center justify-center transition-all ${isPlanned
+                                        ? 'neu-btn-blue'
+                                        : 'neu-btn text-text-secondary-light dark:text-[#8e98a6]'
                                         }`}
                                     title={isPlanned ? "Remover do Roteiro" : "Adicionar ao Roteiro"}
                                 >
@@ -223,7 +216,7 @@ const WarrantCard = ({ data, onPrint, isPlanned, onRouteToggle, onFinalize, onDe
                             {onPrint && (
                                 <button
                                     onClick={onPrint}
-                                    className="p-2 rounded-lg text-text-muted hover:text-secondary hover:bg-white/5 transition-all"
+                                    className="neu-btn h-9 w-9 rounded-full flex items-center justify-center text-text-secondary-light dark:text-[#8e98a6] hover:text-[#29b0ff]"
                                     title="Imprimir PDF"
                                 >
                                     <Printer size={14} />

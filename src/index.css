@@ -12,15 +12,189 @@
   }
 
   body {
-    @apply bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark antialiased;
-    background-color: #f4f4f5;
-    background-image: none;
+    @apply bg-[#4b5058] dark:bg-[#15181d] text-[#171a20] dark:text-[#eef2f6] antialiased;
+    background-color: #4b5058;
+    background-image: linear-gradient(155deg, #5c616a 0%, #4c5159 52%, #3e434a 100%);
+    background-attachment: fixed;
   }
 
   .dark body {
-    @apply bg-background-dark;
-    background-image: none;
+    background-color: #141619;
+    background-image:
+      radial-gradient(circle at 10% 18%, rgba(41, 176, 255, 0.16) 0%, transparent 36%),
+      radial-gradient(circle at 90% 84%, rgba(0, 149, 255, 0.15) 0%, transparent 38%),
+      linear-gradient(145deg, #1f2226 0%, #141619 52%, #0d0f11 100%);
+    background-attachment: fixed;
+    color: #eef2f6;
   }
+}
+
+/* ==========================================================================
+   NEUMORPHISM DESIGN SYSTEM — DIG JACAREÍ (CINZA/BEGE ESCURO FOSCO + DARK)
+   ========================================================================== */
+.neu-panel {
+  background: linear-gradient(160deg, #cfc9bd 0%, #c2bcb0 55%, #b8b2a6 100%);
+  border: 1px solid rgba(40, 36, 30, 0.16);
+  box-shadow:
+    14px 16px 32px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(248, 244, 234, 0.45);
+  border-radius: 32px;
+}
+
+.dark .neu-panel {
+  background: linear-gradient(160deg, #272c33 0%, #1c2026 52%, #14171b 100%);
+  border: 1px solid rgba(255, 255, 255, 0.065);
+  box-shadow:
+    18px 18px 40px rgba(0, 0, 0, 0.62),
+    -8px -8px 24px rgba(255, 255, 255, 0.03),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.neu-card {
+  background: linear-gradient(145deg, #d6d0c4 0%, #c6c0b4 100%);
+  border: 1px solid rgba(40, 36, 30, 0.12);
+  box-shadow:
+    7px 7px 16px rgba(52, 47, 39, 0.18),
+    -4px -4px 12px rgba(245, 241, 232, 0.42);
+  border-radius: 22px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.dark .neu-card {
+  background: linear-gradient(145deg, #23282e 0%, #181c21 100%);
+  border: 1px solid rgba(255, 255, 255, 0.055);
+  box-shadow:
+    8px 8px 18px rgba(0, 0, 0, 0.55),
+    -4px -4px 12px rgba(255, 255, 255, 0.03);
+}
+
+.neu-card:hover {
+  border-color: rgba(41, 176, 255, 0.5);
+  transform: translateY(-2px);
+}
+
+.neu-inset {
+  background: #b2aca0;
+  border: 1px solid rgba(40, 36, 30, 0.13);
+  box-shadow:
+    inset 4px 4px 10px rgba(52, 47, 39, 0.22),
+    inset -4px -4px 10px rgba(242, 238, 228, 0.42);
+}
+
+.dark .neu-inset {
+  background: #15181d;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  box-shadow:
+    inset 6px 6px 14px rgba(0, 0, 0, 0.68),
+    inset -4px -4px 10px rgba(255, 255, 255, 0.03);
+}
+
+.neu-btn {
+  background: linear-gradient(145deg, #d8d2c6 0%, #c0bab0 100%);
+  border: 1px solid rgba(40, 36, 30, 0.13);
+  box-shadow:
+    5px 5px 12px rgba(52, 47, 39, 0.19),
+    -4px -4px 10px rgba(246, 242, 233, 0.45);
+  transition: all 0.18s ease;
+}
+
+.dark .neu-btn {
+  background: linear-gradient(145deg, #2c323a 0%, #191d23 100%);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow:
+    7px 7px 16px rgba(0, 0, 0, 0.64),
+    -4px -4px 11px rgba(255, 255, 255, 0.045);
+}
+
+.neu-btn:hover {
+  border-color: rgba(41, 176, 255, 0.5);
+}
+
+.neu-btn:active {
+  transform: scale(0.96);
+}
+
+.neu-btn-blue {
+  background: linear-gradient(145deg, #2bb3ff 0%, #0075e6 100%);
+  border: 1px solid rgba(125, 211, 252, 0.45);
+  color: #ffffff;
+  box-shadow:
+    0 0 24px rgba(14, 165, 233, 0.42),
+    6px 10px 20px rgba(0, 0, 0, 0.3),
+    inset 0 2px 4px rgba(255, 255, 255, 0.35);
+  transition: all 0.2s ease;
+}
+
+.neu-btn-blue:hover {
+  filter: brightness(1.08);
+  box-shadow:
+    0 0 34px rgba(14, 165, 233, 0.58),
+    6px 10px 22px rgba(0, 0, 0, 0.36),
+    inset 0 2px 5px rgba(255, 255, 255, 0.4);
+}
+
+.neu-btn-blue:active {
+  transform: scale(0.95);
+}
+
+.neu-btn-lime {
+  background: linear-gradient(145deg, #a3e635 0%, #65a30d 100%);
+  border: 1px solid rgba(190, 242, 100, 0.55);
+  color: #1a2e05;
+  box-shadow:
+    0 0 22px rgba(132, 204, 22, 0.42),
+    5px 8px 16px rgba(0, 0, 0, 0.26),
+    inset 0 2px 4px rgba(255, 255, 255, 0.38);
+  transition: all 0.2s ease;
+}
+
+.neu-sheet {
+  background: linear-gradient(180deg, #c6c0b4 0%, #b7b1a5 100%);
+  border-top: 1px solid rgba(40, 36, 30, 0.14);
+  box-shadow: 0 -6px 18px rgba(52, 47, 39, 0.12);
+  border-radius: 28px;
+}
+
+.dark .neu-sheet {
+  background: linear-gradient(180deg, #23282f 0%, #171a1f 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 -10px 28px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Custom Range Slider (estilo Fan Speed da referência) */
+.neu-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: #14171c;
+  box-shadow: inset 2px 2px 5px rgba(0, 0, 0, 0.75);
+  outline: none;
+}
+
+.neu-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #2e343c, #1a1e24);
+  border: 2px solid #22a7ff;
+  box-shadow: 0 0 12px rgba(34, 167, 255, 0.55), 3px 3px 8px rgba(0, 0, 0, 0.7);
+  cursor: pointer;
+}
+
+.neu-slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #2e343c, #1a1e24);
+  border: 2px solid #22a7ff;
+  box-shadow: 0 0 12px rgba(34, 167, 255, 0.55), 3px 3px 8px rgba(0, 0, 0, 0.7);
+  cursor: pointer;
 }
 
 @layer utilities {
@@ -42,18 +216,15 @@
   }
 
   .tactical-shield-clip {
-    /* Fundo transparente via script */
     object-fit: contain;
   }
 }
 
-/* Animations */
 @keyframes fade-in-up {
   from {
     opacity: 0;
     transform: translateY(10px);
   }
-
   to {
     opacity: 1;
     transform: translateY(0);
@@ -61,86 +232,122 @@
 }
 
 .page-enter {
-  animation: fade-in-up 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  animation: fade-in-up 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
 }
 
 .neon-card {
-  @apply bg-surface-light dark:bg-surface-dark border border-primary/50 dark:border-primary/20 shadow-soft transition-all duration-300;
-  border-radius: 0.75rem;
+  @apply bg-[#21252b] border border-white/[0.06] shadow-lg transition-all duration-300;
+  border-radius: 1.5rem;
 }
 
 .neon-card:hover {
-  @apply border-primary dark:border-primary/50 shadow-neon-blue transform -translate-y-1;
+  border-color: rgba(41, 176, 255, 0.3);
+  transform: translateY(-2px);
 }
 
 .glass-morphism {
-  @apply bg-slate-400/30 dark:bg-surface-dark/80 backdrop-blur-xl border border-primary/50 dark:border-primary/20 shadow-glass;
+  @apply bg-[#c8c2b6]/85 dark:bg-[#1d2127]/85 backdrop-blur-xl border border-black/10 dark:border-white/[0.07] shadow-xl;
 }
 
-.border-neon-blue-tactic {
-  @apply border border-primary/50 shadow-neon-blue-tactic backdrop-blur-md;
+/* ==========================================================================
+   APLICAÇÃO GLOBAL DO NEUMORPHISM EM TODAS AS TELAS, INPUTS, CARDS E BOTÕES
+   ========================================================================== */
+
+/* Inputs, Selects e Textareas em baixo-relevo neumórfico em todo o app */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
+select,
+textarea {
+  border-radius: 16px;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
-.border-neon-blue-active {
-  @apply border border-primary shadow-neon-blue;
+html:not(.dark) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
+html:not(.dark) select,
+html:not(.dark) textarea {
+  background-color: #b8b2a6;
+  border-color: rgba(40, 36, 30, 0.22);
+  color: #111418 !important;
+  box-shadow:
+    inset 4px 4px 9px rgba(52, 47, 39, 0.2),
+    inset -3px -3px 8px rgba(242, 238, 228, 0.35);
 }
 
-.cyber-btn {
-  position: relative;
-  overflow: hidden;
-  background-color: #18181b;
-  color: #3b82f6;
-  border: 1px solid rgba(59, 130, 246, 0.3);
-  text-transform: uppercase;
-  font-family: 'JetBrains Mono', monospace;
-  letter-spacing: 0.1em;
-  font-size: 0.75rem;
-  font-weight: 700;
-  transition: all 0.3s;
-  box-shadow: 0 0 10px rgba(59, 130, 246, 0.1), inset 0 0 20px rgba(59, 130, 246, 0.05);
+html:not(.dark) input::placeholder,
+html:not(.dark) textarea::placeholder {
+  color: #454a50 !important;
+  opacity: 1 !important;
 }
 
-.cyber-btn:hover {
-  background-color: #27272a;
-  color: #60a5fa;
-  border-color: #3b82f6;
-  box-shadow: 0 0 20px rgba(59, 130, 246, 0.3), inset 0 0 30px rgba(59, 130, 246, 0.1);
-  text-shadow: 0 0 8px rgba(59, 130, 246, 0.6);
+html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
+html.dark select,
+html.dark textarea {
+  background-color: #161a1f;
+  border-color: rgba(255, 255, 255, 0.06);
+  color: #eef2f6;
+  box-shadow:
+    inset 5px 5px 12px rgba(0, 0, 0, 0.65),
+    inset -3px -3px 8px rgba(255, 255, 255, 0.03);
 }
 
-.cyber-btn::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.2), transparent);
-  transform: skewX(-25deg);
-  transition: all 0.7s;
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: rgba(41, 176, 255, 0.55) !important;
+  outline: none;
 }
 
-.cyber-btn:hover::before {
-  left: 100%;
+/* Botões primários em todo o projeto ganham o relevo Azul Elétrico da referência */
+button.bg-primary,
+a.bg-primary,
+button.bg-blue-600,
+a.bg-blue-600 {
+  background: linear-gradient(145deg, #2bb3ff 0%, #0075e6 100%) !important;
+  border: 1px solid rgba(125, 211, 252, 0.4) !important;
+  color: #ffffff !important;
+  box-shadow:
+    0 0 20px rgba(14, 165, 233, 0.35),
+    4px 6px 14px rgba(0, 0, 0, 0.28),
+    inset 0 1px 3px rgba(255, 255, 255, 0.32) !important;
 }
 
-.cyber-card {
-  background-color: rgba(24, 24, 27, 0.8);
-  backdrop-filter: blur(8px);
-  border: 1px solid #27272a;
-  position: relative;
-  overflow: hidden;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 20px 20px;
+button.bg-primary:hover,
+a.bg-primary:hover,
+button.bg-blue-600:hover,
+a.bg-blue-600:hover {
+  filter: brightness(1.07);
+}
+
+/* Superfícies de página e cards internos herdam o acabamento neumórfico */
+html:not(.dark) .bg-surface-light,
+html:not(.dark) .bg-white {
+  background: linear-gradient(155deg, #d3cdc1 0%, #c5bfb3 100%);
+  border-color: rgba(40, 36, 30, 0.14);
+  box-shadow:
+    7px 7px 16px rgba(52, 47, 39, 0.16),
+    -4px -4px 12px rgba(242, 238, 228, 0.36);
+}
+
+html.dark .dark\:bg-surface-dark,
+html.dark .bg-surface-dark,
+html.dark .dark\:bg-zinc-900 {
+  background: linear-gradient(155deg, #252a31 0%, #1b1f25 100%);
+  border-color: rgba(255, 255, 255, 0.06);
+  box-shadow:
+    9px 9px 20px rgba(0, 0, 0, 0.52),
+    -4px -4px 12px rgba(255, 255, 255, 0.028);
+}
+
+/* Fundos de página internos deixam o gradiente radial do body aparecer */
+.min-h-screen.bg-background-light,
+.min-h-screen.dark\:bg-background-dark {
+  background: transparent !important;
 }
 
 ::selection {
-  background-color: #3b82f6;
+  background-color: #0ea5e9;
   color: #ffffff;
 }
 
 * {
-  caret-color: #3b82f6;
+  caret-color: #29b0ff;
 }

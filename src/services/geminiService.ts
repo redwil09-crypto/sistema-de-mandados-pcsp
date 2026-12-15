@@ -4,11 +4,10 @@ import { supabase } from "../supabaseClient";
 
 let cachedGlobalKey: string | null = null;
 const MODELS_TO_TRY = [
-    "gemini-1.5-flash",
-    "gemini-1.5-flash-8b",
-    "gemini-2.0-flash-exp",
-    "gemini-1.5-pro",
-    "gemini-pro"
+    "gemini-2.5-flash",
+    "gemini-2.0-flash",
+    "gemini-2.5-pro",
+    "gemini-1.5-flash"
 ];
 
 const fetchGlobalKey = async () => {
@@ -31,17 +30,17 @@ const fetchGlobalKey = async () => {
 };
 
 const getGeminiKey = async () => {
-    // 1. Try Environment Variable FIRST (Priority for the correct/paid key)
-    const envKey = (import.meta.env.VITE_GEMINI_API_KEY || "").trim();
-    if (envKey && envKey.length > 20) return envKey;
-
-    // 2. Try Local Storage (User Profile)
+    // 1. Try Local Storage (Chave configurada pelo usuário no Perfil)
     const localKey = localStorage.getItem('gemini_api_key');
     if (localKey && localKey.trim().length > 10) return localKey.trim();
 
-    // 3. Try Supabase Global Settings
+    // 2. Try Supabase Global Settings (Chave institucional global)
     const globalKey = await fetchGlobalKey();
     if (globalKey) return globalKey.trim();
+
+    // 3. Fallback: Environment Variable (.env)
+    const envKey = (import.meta.env.VITE_GEMINI_API_KEY || "").trim();
+    if (envKey && envKey.length > 20) return envKey;
 
     return "";
 };
@@ -144,40 +143,39 @@ const generateContentWithImageViaFetch = async (model: string, prompt: string, b
 };
 
 // Função para descobrir dinamicamente qual modelo está disponível para esta chave
+let cachedBestModel: string | null = null;
 const getBestAvailableModel = async (key: string): Promise<string> => {
+    if (cachedBestModel) return cachedBestModel;
     try {
         const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${key}`);
-        if (!response.ok) return "gemini-1.5-flash"; // Fallback cego se falhar a lista
+        if (!response.ok) return "gemini-2.5-flash";
 
         const data = await response.json();
-        if (!data.models) return "gemini-1.5-flash";
+        if (!data.models) return "gemini-2.5-flash";
 
-        // Filtra modelos que geram conteúdo e são da família Gemini 1.5 ou Pro
         const availableParams = data.models
-            .filter((m: any) => m.supportedGenerationMethods.includes("generateContent"))
+            .filter((m: any) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
             .map((m: any) => m.name.replace("models/", ""));
 
-        console.log("DEBUG GEMINI: Modelos disponíveis para esta chave:", availableParams);
-
-        // Ordem de preferência - Priorizando estabilidade
         const preference = [
-            "gemini-1.5-flash",
-            "gemini-1.5-flash-8b",
-            "gemini-2.0-flash-exp",
-            "gemini-1.5-pro",
-            "gemini-pro"
+            "gemini-2.5-flash",
+            "gemini-2.0-flash",
+            "gemini-2.5-pro",
+            "gemini-1.5-flash"
         ];
 
-        // Tenta achar o melhor
         for (const pref of preference) {
-            if (availableParams.includes(pref)) return pref;
+            if (availableParams.includes(pref)) {
+                cachedBestModel = pref;
+                return pref;
+            }
         }
 
-        const anyGemini = availableParams.find((n: string) => n.includes("gemini"));
-        return anyGemini || "gemini-1.5-flash";
-
+        const anyGemini = availableParams.find((n: string) => n.includes("gemini") && !n.includes("embedding"));
+        cachedBestModel = anyGemini || "gemini-2.5-flash";
+        return cachedBestModel;
     } catch (e) {
-        return "gemini-1.5-flash";
+        return "gemini-2.5-flash";
     }
 };
 
@@ -186,7 +184,6 @@ async function tryGenerateContent(prompt: string, options: any = {}): Promise<st
     if (!key) throw new Error("Chave API não encontrada. Configure no Perfil.");
 
     const modelName = await getBestAvailableModel(key);
-    console.log(`DEBUG GEMINI: Usando modelo: ${modelName}`);
 
     try {
         const text = await generateContentViaFetch(modelName, prompt, key);
@@ -194,14 +191,12 @@ async function tryGenerateContent(prompt: string, options: any = {}): Promise<st
     } catch (error: any) {
         console.error(`DEBUG GEMINI Error (${modelName}):`, error);
 
-        // Se falhar (ex: sobrecarga), tenta um fallback hardcoded básico apenas por garantia
-        if (modelName !== 'gemini-pro') {
-            try {
-                console.log("DEBUG GEMINI: Tentando fallback para gemini-pro...");
-                return await generateContentViaFetch("gemini-pro", prompt, key);
-            } catch (e) {
-                // ignora e lanca o erro original
-            }
+        // Fallback automático para outro modelo atual caso o principal esteja sobrecarregado
+        const fallbackModel = modelName === 'gemini-2.5-flash' ? 'gemini-2.0-flash' : 'gemini-2.5-flash';
+        try {
+            return await generateContentViaFetch(fallbackModel, prompt, key);
+        } catch (e) {
+            // ignora e lança o erro original
         }
 
         const msg = error.message || "Erro desconhecido";
@@ -291,8 +286,8 @@ export async function extractWarrantFromImage(base64Image: string, mimeType: str
     const key = await getGeminiKey();
     if (!key) return null;
 
-    // Priorize models usually good with vision
-    const modelName = "gemini-1.5-flash"; // Flash is good and fast for vision
+    // Usa dinamicamente o melhor modelo multimodal disponível para a chave
+    const modelName = await getBestAvailableModel(key);
 
     const prompt = `
         VOCÊ É UM ANALISTA DE INTELIGÊNCIA DA POLÍCIA CIVIL DE ELITE.

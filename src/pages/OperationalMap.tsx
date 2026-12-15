@@ -211,7 +211,7 @@ const OperationalMap = () => {
             <Header title="Mapa Tático" back showHome />
 
             {/* Quick Filter Top Bar */}
-            <div className="absolute top-20 left-1/2 -translate-x-1/2 z-[400] flex bg-surface-dark/80 backdrop-blur-xl border border-white/10 rounded-full p-1 shadow-tactic">
+            <div className="absolute top-20 left-1/2 -translate-x-1/2 z-[400] flex neu-panel !rounded-full p-1.5 gap-1">
                 {[
                     { id: 'all', label: 'Todos', icon: ShieldAlert },
                     { id: 'prison', label: 'Prisão', icon: Info },
@@ -220,7 +220,7 @@ const OperationalMap = () => {
                     <button
                         key={item.id}
                         onClick={() => setFilter(item.id as any)}
-                        className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest flex items-center gap-2 transition-all ${filter === item.id ? 'bg-primary text-white shadow-lg' : 'text-text-muted hover:text-white'}`}
+                        className={`px-4 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-2 transition-all ${filter === item.id ? 'neu-btn-blue text-white' : 'text-text-secondary-light dark:text-[#8e98a6] hover:text-text-light dark:hover:text-white'}`}
                     >
                         {item.label}
                     </button>
@@ -238,10 +238,11 @@ const OperationalMap = () => {
                         zoomControl={false}
                         ref={(map) => { mapRef.current = map; }}
                     >
-                        {/* Dark Matter Tiles (Tactical Look) */}
+                        {/* OpenStreetMap Tiles (Gratuito, sem API Key) */}
                         <TileLayer
-                            attribution='&copy; <a href="https://carto.com/">CARTO</a>'
-                            url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+                            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+                            url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+                            maxZoom={19}
                         />
 
                         {userLocation && (
@@ -306,29 +307,30 @@ const OperationalMap = () => {
 
                 {/* Floating HUD Controller */}
                 <div className="absolute top-4 right-4 z-[400] flex flex-col gap-2">
-                    <div className="bg-surface-dark/90 backdrop-blur border border-white/10 p-3 rounded-xl shadow-tactic w-40">
-                        <div className="flex items-center gap-2 mb-2 pb-2 border-b border-white/5">
-                            <MapPin className="text-primary" size={14} />
-                            <span className="text-[10px] font-black uppercase tracking-widest text-text-secondary-dark">Radares</span>
+                    <div className="neu-panel !rounded-[24px] p-4 w-44">
+                        <div className="flex items-center gap-2 mb-2 pb-2 border-b border-black/10 dark:border-white/5">
+                            <MapPin className="text-[#22a7ff]" size={14} />
+                            <span className="text-[10px] font-bold uppercase tracking-widest text-text-secondary-light dark:text-[#8e98a6]">Radares</span>
                         </div>
-                        <div className="text-2xl font-black text-white leading-none mb-1">{warrants.length}</div>
-                        <div className="text-[9px] text-text-muted uppercase font-bold">Alvos na Área</div>
+                        <div className="text-3xl font-extralight text-text-light dark:text-white leading-none mb-1 tabular-nums">{warrants.length}</div>
+                        <div className="text-[10px] text-text-secondary-light dark:text-[#7f8997] font-semibold">Alvos na área</div>
 
                         <button
                             onClick={handleBulkSync}
                             disabled={isSyncing}
-                            className="w-full mt-3 bg-white/5 hover:bg-white/10 border border-white/5 text-text-secondary-dark text-[10px] font-bold py-2 rounded-lg transition-all flex items-center justify-center gap-2"
+                            className="neu-btn w-full mt-3 text-text-light dark:text-[#c5ced9] text-[10px] font-bold py-2 rounded-full transition-all flex items-center justify-center gap-1.5"
                         >
                             <RefreshCw size={12} className={isSyncing ? 'animate-spin' : ''} />
-                            {isSyncing ? 'SYNC' : 'ATUALIZAR GPS'}
+                            {isSyncing ? 'SYNC' : 'Atualizar GPS'}
                         </button>
                     </div>
 
                     <button
                         onClick={handleRecenter}
-                        className="bg-primary text-white p-3 rounded-xl shadow-tactic border border-white/10 flex items-center justify-center transition-all active:scale-95"
+                        className="neu-btn-blue h-12 w-12 rounded-full flex items-center justify-center self-end"
+                        title="Centralizar na minha localização"
                     >
-                        <Navigation size={20} />
+                        <Navigation size={19} />
                     </button>
                 </div>
 

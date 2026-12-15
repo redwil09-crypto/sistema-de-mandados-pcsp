@@ -90,92 +90,172 @@ const Sidebar = ({ routeCount = 0, isCollapsed, toggleCollapse, isDark, toggleTh
         await supabase.auth.signOut();
     };
 
-    const mainNavItems = [
-        { icon: Home, label: 'Início', path: '/' },
-        { icon: FileText, label: 'Mandados', path: '/warrant-list' },
-        { icon: FileSearch, label: 'Busca e Apreensão', path: '/minor-search' },
-        { icon: FileCheck, label: 'Contramandados', path: '/counter-warrants' },
-        { icon: PlusCircle, label: 'Novo Registro', path: '/new-warrant' },
-        { icon: Search, label: 'Busca Avançada', path: '/advanced-search' },
+    type NeonColor = 'blue' | 'red' | 'lime' | 'cyan' | 'amber' | 'purple';
+
+    const NEON_STYLES: Record<NeonColor, {
+        activeBg: string;
+        activeShadow: string;
+        iconColor: string;
+        dotColor: string;
+        textOnActive: string;
+    }> = {
+        blue: {
+            activeBg: 'linear-gradient(145deg, #2bb3ff 0%, #0075e6 100%)',
+            activeShadow: '0 0 22px rgba(41, 176, 255, 0.55), 4px 6px 14px rgba(0,0,0,0.35), inset 0 1px 3px rgba(255,255,255,0.4)',
+            iconColor: 'text-sky-600 dark:text-[#38bdf8]',
+            dotColor: '#29b0ff',
+            textOnActive: 'text-white',
+        },
+        red: {
+            activeBg: 'linear-gradient(145deg, #ff4d6d 0%, #dc2626 100%)',
+            activeShadow: '0 0 22px rgba(255, 77, 109, 0.55), 4px 6px 14px rgba(0,0,0,0.35), inset 0 1px 3px rgba(255,255,255,0.35)',
+            iconColor: 'text-red-600 dark:text-[#ff4d6d]',
+            dotColor: '#ff4d6d',
+            textOnActive: 'text-white',
+        },
+        lime: {
+            activeBg: 'linear-gradient(145deg, #a3e635 0%, #65a30d 100%)',
+            activeShadow: '0 0 22px rgba(163, 230, 53, 0.55), 4px 6px 14px rgba(0,0,0,0.32), inset 0 1px 3px rgba(255,255,255,0.45)',
+            iconColor: 'text-lime-700 dark:text-[#a3e635]',
+            dotColor: '#a3e635',
+            textOnActive: 'text-[#122005]',
+        },
+        cyan: {
+            activeBg: 'linear-gradient(145deg, #22d3ee 0%, #0891b2 100%)',
+            activeShadow: '0 0 22px rgba(34, 211, 238, 0.55), 4px 6px 14px rgba(0,0,0,0.35), inset 0 1px 3px rgba(255,255,255,0.4)',
+            iconColor: 'text-cyan-700 dark:text-[#22d3ee]',
+            dotColor: '#22d3ee',
+            textOnActive: 'text-white',
+        },
+        amber: {
+            activeBg: 'linear-gradient(145deg, #fbbf24 0%, #d97706 100%)',
+            activeShadow: '0 0 22px rgba(251, 191, 36, 0.52), 4px 6px 14px rgba(0,0,0,0.32), inset 0 1px 3px rgba(255,255,255,0.45)',
+            iconColor: 'text-amber-700 dark:text-[#fbbf24]',
+            dotColor: '#fbbf24',
+            textOnActive: 'text-[#1f1302]',
+        },
+        purple: {
+            activeBg: 'linear-gradient(145deg, #c084fc 0%, #7c3aed 100%)',
+            activeShadow: '0 0 22px rgba(192, 132, 252, 0.52), 4px 6px 14px rgba(0,0,0,0.35), inset 0 1px 3px rgba(255,255,255,0.4)',
+            iconColor: 'text-purple-700 dark:text-[#c084fc]',
+            dotColor: '#c084fc',
+            textOnActive: 'text-white',
+        },
+    };
+
+    const mainNavItems: { icon: any; label: string; path: string; neon: NeonColor; badge?: number; isAlert?: boolean }[] = [
+        { icon: Home, label: 'Início', path: '/', neon: 'blue' },
+        { icon: FileText, label: 'Mandados', path: '/warrant-list', neon: 'blue' },
+        { icon: FileSearch, label: 'Busca e Apreensão', path: '/minor-search', neon: 'red' },
+        { icon: FileCheck, label: 'Contramandados', path: '/counter-warrants', neon: 'lime' },
+        { icon: PlusCircle, label: 'Novo Registro', path: '/new-warrant', neon: 'lime' },
+        { icon: Search, label: 'Busca Avançada', path: '/advanced-search', neon: 'cyan' },
     ];
 
-    const operationalNavItems = [
-        { icon: Map, label: 'Roteiro Tático', path: '/route-planner', badge: routeCount },
-        { icon: Bot, label: 'Extrair Mandado', path: '/ai-assistant?tab=extraction' },
-        { icon: BarChart2, label: 'Estatísticas', path: '/stats' },
+    const operationalNavItems: { icon: any; label: string; path: string; neon: NeonColor; badge?: number; isAlert?: boolean }[] = [
+        { icon: Map, label: 'Roteiro Tático', path: '/route-planner', badge: routeCount, neon: 'lime' },
+        { icon: Bot, label: 'Extrair Mandado', path: '/ai-assistant?tab=extraction', neon: 'purple' },
+        { icon: BarChart2, label: 'Estatísticas', path: '/stats', neon: 'amber' },
     ];
 
-    const systemNavItems = [
-        { icon: Activity, label: 'Log de Atividade', path: '/recents' },
-        { icon: Database, label: 'Banco de Dados', path: '/ai-assistant?tab=database' },
-        ...(isAdmin ? [{ icon: ShieldAlert, label: 'Auditoria', path: '/audit' }] : []),
+    const systemNavItems: { icon: any; label: string; path: string; neon: NeonColor; badge?: number; isAlert?: boolean }[] = [
+        { icon: Activity, label: 'Log de Atividade', path: '/recents', neon: 'cyan' },
+        { icon: Database, label: 'Banco de Dados', path: '/ai-assistant?tab=database', neon: 'blue' },
+        ...(isAdmin ? [{ icon: ShieldAlert, label: 'Auditoria', path: '/audit', neon: 'red' as NeonColor }] : []),
     ];
 
-    const NavGroup = ({ title, items }: { title?: string, items: { icon: any; label: string; path: string; badge?: number; isAlert?: boolean }[] }) => (
-        <div className="mb-4">
+    const checkItemActive = (path: string, isActive: boolean) => {
+        if (path.includes('?tab=')) {
+            const pathPart = path.split('?')[0];
+            const tabPart = path.split('tab=')[1];
+            const currentTab = new URLSearchParams(location.search).get('tab');
+            return location.pathname === pathPart && (currentTab === tabPart || (!currentTab && tabPart === 'extraction'));
+        }
+        if (location.pathname === '/ai-assistant' && !path.includes('ai-assistant')) {
+            return false;
+        }
+        return isActive;
+    };
+
+    const NavGroup = ({ title, items }: { title?: string, items: { icon: any; label: string; path: string; neon: NeonColor; badge?: number; isAlert?: boolean }[] }) => (
+        <div className="mb-5">
             {title && !isCollapsed && (
-                <h3 className="px-5 mb-3 text-[9px] font-black text-blue-600 dark:text-blue-400/80 uppercase tracking-[0.3em] fade-in flex items-center gap-2">
-                    <span className="w-1 h-1 bg-blue-600 dark:bg-blue-400/80 rounded-full"></span>
+                <h3 className="px-5 mb-2.5 text-[9px] font-black text-[#3b4046] dark:text-[#7f8997] uppercase tracking-[0.28em] flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#29b0ff] shadow-[0_0_8px_#29b0ff]"></span>
                     {title}
                 </h3>
             )}
-            <div className="space-y-1">
-                {items.map((item) => (
-                    <NavLink
-                        key={item.path}
-                        to={item.path}
-                        title={isCollapsed ? item.label : ''}
-                        className={({ isActive }) => {
-                            // Custom active check for tabs
-                            let customActive = isActive;
-                            if (item.path.includes('?tab=')) {
-                                const pathPart = item.path.split('?')[0];
-                                const tabPart = item.path.split('tab=')[1];
-                                const currentTab = new URLSearchParams(location.search).get('tab');
-                                // Se o path base bate E o tab bate, ou se o path base bate e não tem tab (extraction é o default)
-                                customActive = location.pathname === pathPart && (currentTab === tabPart || (!currentTab && tabPart === 'extraction'));
-                            } else if (location.pathname === '/ai-assistant' && !item.path.includes('ai-assistant')) {
-                                // Garante que outros não fiquem ativos na tela de assistente
-                                customActive = false;
-                            }
+            <div className="space-y-2">
+                {items.map((item) => {
+                    const style = NEON_STYLES[item.neon];
+                    return (
+                        <NavLink
+                            key={item.path}
+                            to={item.path}
+                            title={isCollapsed ? item.label : ''}
+                            className="block mx-3"
+                        >
+                            {({ isActive }) => {
+                                const active = checkItemActive(item.path, isActive);
+                                return (
+                                    <div
+                                        style={
+                                            active
+                                                ? {
+                                                      background: style.activeBg,
+                                                      boxShadow: style.activeShadow,
+                                                      border: '1px solid rgba(255,255,255,0.32)',
+                                                  }
+                                                : undefined
+                                        }
+                                        className={`
+                                            flex items-center ${isCollapsed ? 'justify-center px-0 py-2.5' : 'justify-start px-3 py-2.5'}
+                                            rounded-2xl transition-all duration-200 group relative
+                                            ${active
+                                                ? `${style.textOnActive} scale-[1.01]`
+                                                : 'neu-btn text-[#1b1f25] dark:text-[#cbd5e1] hover:scale-[1.01]'
+                                            }
+                                        `}
+                                    >
+                                        <div className="flex items-center gap-3 relative z-10 min-w-0">
+                                            <span
+                                                className={`h-8 w-8 rounded-full flex items-center justify-center shrink-0 transition-transform duration-200 ${
+                                                    active
+                                                        ? 'bg-black/15 text-current'
+                                                        : `neu-inset ${style.iconColor} group-hover:scale-110`
+                                                }`}
+                                            >
+                                                <item.icon size={16} strokeWidth={active ? 2.5 : 2.2} />
+                                            </span>
+                                            {!isCollapsed && (
+                                                <span className="text-[13px] font-bold tracking-wide truncate">
+                                                    {item.label}
+                                                </span>
+                                            )}
+                                        </div>
 
-                            return `
-                                flex items-center ${isCollapsed ? 'justify-center px-0' : 'justify-start px-4'} py-3 mx-3 rounded-xl transition-all duration-300 group relative
-                                ${customActive
-                                    ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/30 dark:shadow-blue-900/40'
-                                    : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5'
-                                }
-                            `;
-                        }}
-                    >
-                        {({ isActive }) => (
-                            <>
-                                <div className={`flex items-center gap-3 relative z-10`}>
-                                    <item.icon
-                                        size={20}
-                                        strokeWidth={isActive ? 2.5 : 2}
-                                        className={`transition-transform duration-300 ${isActive ? 'scale-110' : 'group-hover:scale-110'}`}
-                                    />
-                                    {!isCollapsed && (
-                                        <span className={`text-sm font-bold tracking-wide whitespace-nowrap overflow-hidden transition-all duration-300`}>
-                                            {item.label}
-                                        </span>
-                                    )}
-                                </div>
-
-                                {item.badge ? (
-                                    isCollapsed ? (
-                                        <div className={`absolute top-2 right-2 h-2.5 w-2.5 rounded-full ${item.isAlert ? 'bg-red-500 animate-pulse' : 'bg-blue-500'} shadow-md`} />
-                                    ) : (
-                                        <span className={`ml-auto relative z-10 flex h-5 w-5 items-center justify-center rounded-md ${item.isAlert ? 'bg-red-500 animate-pulse text-white' : 'bg-blue-500 text-white'} text-[10px] font-bold shadow-md`}>
-                                            {item.badge}
-                                        </span>
-                                    )
-                                ) : null}
-                            </>
-                        )}
-                    </NavLink>
-                ))}
+                                        {item.badge ? (
+                                            isCollapsed ? (
+                                                <div
+                                                    className="absolute top-1.5 right-1.5 h-2.5 w-2.5 rounded-full animate-pulse"
+                                                    style={{ backgroundColor: style.dotColor, boxShadow: `0 0 8px ${style.dotColor}` }}
+                                                />
+                                            ) : (
+                                                <span
+                                                    className={`ml-auto relative z-10 flex h-5 min-w-[20px] px-1.5 items-center justify-center rounded-full text-[10px] font-black ${
+                                                        active ? 'bg-black/20 text-current' : 'bg-black/15 dark:bg-white/10 text-current'
+                                                    }`}
+                                                >
+                                                    {item.badge}
+                                                </span>
+                                            )
+                                        ) : null}
+                                    </div>
+                                );
+                            }}
+                        </NavLink>
+                    );
+                })}
             </div>
         </div>
     );
@@ -183,7 +263,7 @@ const Sidebar = ({ routeCount = 0, isCollapsed, toggleCollapse, isDark, toggleTh
     return (
         <>
             {/* Mobile Header / Toggle */}
-            <div className="md:hidden fixed top-0 left-0 right-0 h-16 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md border-b border-border-light dark:border-white/5 flex items-center justify-between px-4 z-50">
+            <div className="md:hidden fixed top-0 left-0 right-0 h-16 bg-[#beb8ac]/95 dark:bg-[#1b1f25]/95 backdrop-blur-md border-b border-black/10 dark:border-white/5 flex items-center justify-between px-4 z-50">
                 <div className="flex items-center gap-2">
                     <img
                         src="/novo_brasao_lock.png"
@@ -211,43 +291,38 @@ const Sidebar = ({ routeCount = 0, isCollapsed, toggleCollapse, isDark, toggleTh
             <aside
                 className={`
                     fixed top-0 bottom-0 left-0 z-50
-                    bg-surface-light dark:bg-surface-dark border-r border-border-light dark:border-white/5
+                    bg-[#c1bbb0] dark:bg-[#1b1f25] border-r border-black/10 dark:border-white/[0.06]
                     flex flex-col
                     transform transition-all duration-300 cubic-bezier(0.4, 0, 0.2, 1)
                     pt-16 md:pt-0
                     ${isCollapsed ? 'w-20' : 'w-56'}
-                    ${isOpen ? 'translate-x-0 shadow-2xl shadow-black w-56' : '-translate-x-full md:translate-x-0'}
+                    ${isOpen ? 'translate-x-0 shadow-2xl shadow-black/40 w-56' : '-translate-x-full md:translate-x-0'}
                 `}
                 onTouchStart={onTouchStart}
                 onTouchMove={onTouchMove}
                 onTouchEnd={onTouchEnd}
             >
                 {/* Desktop Header */}
-                <div className={`hidden md:flex items-center ${isCollapsed ? 'justify-center' : 'justify-between px-6'} h-20 border-b border-border-light dark:border-blue-600 dark:shadow-[0_4px_20px_rgba(37,99,235,0.3)] relative`}>
+                <div className={`hidden md:flex items-center ${isCollapsed ? 'justify-center' : 'justify-between px-6'} h-20 border-b border-black/10 dark:border-white/[0.06] relative`}>
                     <div className="flex items-center gap-3">
                         <img
                             src="/novo_brasao_lock.png"
                             alt="Brasão PCSP"
-                            className="h-12 w-auto object-contain shrink-0 tactical-shield-clip drop-shadow-[0_0_5px_rgba(226,232,240,0.7)]"
+                            className="h-11 w-auto object-contain shrink-0 tactical-shield-clip drop-shadow-[0_6px_12px_rgba(0,0,0,0.4)]"
                         />
                         {!isCollapsed && (
                             <div className="flex flex-col">
-                                <h1 className="font-display font-black text-xl text-slate-900 dark:text-white tracking-widest whitespace-nowrap overflow-hidden leading-none">
-                                    PCSP
+                                <h1 className="font-bold text-base text-[#1c2127] dark:text-white tracking-wider whitespace-nowrap overflow-hidden leading-none">
+                                    DIG Jacareí
                                 </h1>
-                                <span className="text-[7px] font-black text-zinc-500 uppercase tracking-[0.3em] mt-1">Inteligência</span>
+                                <span className="text-[10px] text-[#5e635c] dark:text-[#7f8997] mt-1">Capturas</span>
                             </div>
                         )}
                     </div>
 
                     <button
                         onClick={toggleCollapse}
-                        className={`
-                            h-6 w-6 rounded-full bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 flex items-center justify-center 
-                            text-slate-400 dark:text-zinc-400 hover:text-white hover:bg-blue-600 hover:border-blue-500 transition-all
-                            absolute -right-3 top-1/2 -translate-y-1/2 shadow-lg z-20
-                            ${isCollapsed ? '' : ''}
-                        `}
+                        className="neu-btn h-7 w-7 rounded-full flex items-center justify-center text-[#454a52] dark:text-[#8e98a6] hover:text-[#111] dark:hover:text-white absolute -right-3.5 top-1/2 -translate-y-1/2 z-20"
                     >
                         {isCollapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
                     </button>
@@ -261,15 +336,15 @@ const Sidebar = ({ routeCount = 0, isCollapsed, toggleCollapse, isDark, toggleTh
                 </nav>
 
                 {/* Footer */}
-                <div className="p-3 border-t border-border-light dark:border-blue-600 dark:shadow-[0_-4px_20px_rgba(37,99,235,0.3)] bg-slate-50 dark:bg-zinc-900/30 backdrop-blur-sm flex flex-col gap-3">
-                    {/* Theme and Notifications */}
+                <div className="p-3 border-t border-black/10 dark:border-white/[0.06] bg-[#b5afa3] dark:bg-[#181b20]/90 backdrop-blur-sm flex flex-col gap-3">
+                    {/* Theme and Notifications — Botões Circulares Neumórficos Neon */}
                     <div className={`flex items-center ${isCollapsed ? 'flex-col gap-3' : 'justify-between px-2'}`}>
                         <button
                             onClick={toggleTheme}
-                            className="p-2 rounded-lg text-slate-500 dark:text-zinc-400 hover:bg-slate-200 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white transition-all border border-transparent hover:border-border-light dark:hover:border-white/10 group relative"
+                            className="neu-btn h-10 w-10 rounded-full flex items-center justify-center text-amber-600 dark:text-[#fbbf24] relative"
                             title={isDark ? "Modo Claro" : "Modo Escuro"}
                         >
-                            {isDark ? <Sun size={20} /> : <Moon size={20} />}
+                            {isDark ? <Sun size={18} /> : <Moon size={18} />}
                         </button>
 
                         {/* Gestão de Acesso (Entre Tema e Sino) */}
@@ -277,26 +352,26 @@ const Sidebar = ({ routeCount = 0, isCollapsed, toggleCollapse, isDark, toggleTh
                             <NavLink
                                 to="/admin/users"
                                 className={({ isActive }) => `
-                                    p-2 rounded-lg transition-all border border-transparent hover:border-border-light dark:hover:border-white/10 group relative
-                                    ${isActive ? 'text-blue-600 bg-blue-500/10 border-blue-500/20' : 'text-slate-500 dark:text-zinc-400 hover:bg-slate-200 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white'}
+                                    h-10 w-10 rounded-full flex items-center justify-center relative transition-all
+                                    ${isActive ? 'neu-btn-lime' : 'neu-btn text-lime-700 dark:text-[#a3e635]'}
                                 `}
                                 title="Gestão de Acesso"
                             >
-                                <Users size={20} />
+                                <Users size={18} />
                                 {pendingCount > 0 && (
-                                    <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-red-500 rounded-full border border-white dark:border-[#09090b] animate-pulse shadow-sm shadow-red-500/50" />
+                                    <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-red-500 rounded-full shadow-[0_0_8px_#ef4444] animate-pulse" />
                                 )}
                             </NavLink>
                         )}
 
                         <button
                             onClick={() => onToggleNotifications ? onToggleNotifications() : toast.info(hasNotifications ? 'Novas notificações' : 'Nenhuma notificação nova')}
-                            className="p-2 rounded-lg text-slate-500 dark:text-zinc-400 hover:bg-slate-200 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white transition-all border border-transparent hover:border-border-light dark:hover:border-white/10 group relative"
+                            className="neu-btn h-10 w-10 rounded-full flex items-center justify-center text-red-600 dark:text-[#ff4d6d] relative"
                             title="Notificações"
                         >
-                            <Bell size={20} />
+                            <Bell size={18} />
                             {hasNotifications && (
-                                <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full border border-white dark:border-[#09090b]" />
+                                <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-red-500 rounded-full shadow-[0_0_8px_#ef4444]" />
                             )}
                         </button>
                     </div>
@@ -305,8 +380,8 @@ const Sidebar = ({ routeCount = 0, isCollapsed, toggleCollapse, isDark, toggleTh
                     <NavLink
                         to="/profile"
                         className={`
-                        flex items-center gap-3 p-2 rounded-xl border border-border-light dark:border-white/5 bg-white dark:bg-white/5 
-                        ${isCollapsed ? 'justify-center border-0 bg-transparent p-0' : 'hover:bg-slate-100 dark:hover:bg-white/10 hover:border-blue-500/30'} 
+                        flex items-center gap-3 p-2 rounded-xl border border-black/10 dark:border-white/5 bg-[#cac4b8] dark:bg-white/5 
+                        ${isCollapsed ? 'justify-center border-0 bg-transparent p-0' : 'hover:bg-[#d3cdc1] dark:hover:bg-white/10 hover:border-blue-500/30'} 
                         transition-all duration-300 group
                     `}>
                         {isCollapsed ? (

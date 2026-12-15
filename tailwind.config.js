@@ -10,34 +10,34 @@ export default {
     theme: {
         extend: {
             colors: {
-                "primary": "#3b82f6", // Blue 500 - Main Brand Color
-                "primary-dark": "#000000", // Pure Black
-                "primary-light": "#334155", // Slate 700
-                "secondary": "#f97316", // Orange 500 - Secondary Brand Color
-                "tactic-indigo": "#6366f1", // Indigo 500
-                "neon-purple": "#a855f7", // Purple 500
-                "risk-high": "#ef4444", // Red 500
-                "risk-med": "#eab308", // Yellow 500
-                "success": "#22c55e", // Green 500
-                "warning": "#f97316", // Orange 500
-                "info": "#3b82f6", // Blue 500
+                "primary": "#22a7ff", // Electric Blue (Neumorphism Reference)
+                "primary-dark": "#0075e6",
+                "primary-light": "#38bdf8",
+                "secondary": "#f97316",
+                "tactic-indigo": "#6366f1",
+                "neon-purple": "#a855f7",
+                "risk-high": "#ef4444",
+                "risk-med": "#eab308",
+                "success": "#84cc16",
+                "warning": "#f97316",
+                "info": "#22a7ff",
 
-                // Dark Mode Palette - The New Standard
-                "background-dark": "#000000",
-                "surface-dark": "#27272a", // Zinc 800
-                "surface-dark-elevated": "#3f3f46", // Zinc 700
-                "border-dark": "#27272a", // Zinc 800
-                "border-dark-highlight": "#3f3f46", // Zinc 700
+                // Dark Mode Palette — Dark Neumorphism (Chumbo Acetinado)
+                "background-dark": "#181c21",
+                "surface-dark": "#22272e",
+                "surface-dark-elevated": "#2b313a",
+                "border-dark": "#303640",
+                "border-dark-highlight": "#3c4450",
 
-                // Light Mode Palette (Unchanged)
-                "background-light": "#d4d4d8", // Zinc 300
-                "surface-light": "#ffffff", // White
-                "border-light": "#cbd5e1", // Slate 300
-                "text-light": "#0f172a", // Slate 900
-                "text-dark": "#f8fafc", // Slate 50
-                "text-secondary-light": "#475569", // Slate 600
-                "text-secondary-dark": "#a1a1aa", // Zinc 400
-                "text-muted": "#71717a", // Zinc 500
+                // Light Mode Palette — Cinza & Bege Fosco (Zero Branco Puro)
+                "background-light": "#b6b1a6",
+                "surface-light": "#ccc6ba",
+                "border-light": "#a7a194",
+                "text-light": "#16191f",
+                "text-dark": "#f2f5f9",
+                "text-secondary-light": "#3d413c",
+                "text-secondary-dark": "#8e98a6",
+                "text-muted": "#666e7a",
             },
             fontFamily: {
                 "sans": ["Manrope", "sans-serif"],

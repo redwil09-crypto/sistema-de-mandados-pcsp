@@ -39,13 +39,13 @@ const NotificationOverlay = ({ warrants, isOpen, onClose }: NotificationOverlayP
     return (
         <div className="fixed inset-0 z-[100] flex items-start justify-end p-4 pt-16">
             <div className="absolute inset-0 bg-black/20 backdrop-blur-[1px]" onClick={onClose}></div>
-            <div className="relative w-full max-w-sm bg-surface-light dark:bg-surface-dark rounded-xl shadow-2xl border border-border-light dark:border-border-dark animate-in slide-in-from-top-4 duration-200">
-                <div className="p-4 border-b border-border-light dark:border-border-dark flex justify-between items-center">
-                    <h3 className="font-bold text-text-light dark:text-text-dark flex items-center gap-2">
-                        <CalendarClock className="text-orange-500" size={18} /> Vencendo em Breve
+            <div className="relative w-full max-w-sm neu-panel !rounded-[28px] overflow-hidden animate-in slide-in-from-top-4 duration-200">
+                <div className="p-4 border-b border-black/10 dark:border-white/5 flex justify-between items-center">
+                    <h3 className="font-bold text-text-light dark:text-white flex items-center gap-2 text-sm">
+                        <CalendarClock className="text-red-500" size={18} /> Vencendo em Breve
                     </h3>
-                    <button onClick={onClose} className="text-text-secondary-light hover:text-primary">
-                        <X size={18} />
+                    <button onClick={onClose} className="neu-btn h-8 w-8 rounded-full flex items-center justify-center text-text-secondary-light dark:text-[#8e98a6]">
+                        <X size={15} />
                     </button>
                 </div>
                 <div className="p-2 max-h-[60vh] overflow-y-auto">
@@ -77,10 +77,10 @@ const NotificationOverlay = ({ warrants, isOpen, onClose }: NotificationOverlayP
                         </div>
                     )}
                 </div>
-                <div className="p-3 border-t border-border-light dark:border-border-dark bg-background-light dark:bg-white/5 rounded-b-xl">
+                <div className="p-3 border-t border-black/10 dark:border-white/5">
                     <button
                         onClick={() => setShowAllNotifications(!showAllNotifications)}
-                        className="w-full py-2 text-xs font-bold text-primary hover:underline"
+                        className="neu-btn w-full py-2.5 rounded-full text-xs font-bold text-text-light dark:text-[#29b0ff]"
                     >
                         {showAllNotifications ? "Ver menos" : "Ver completo"}
                     </button>

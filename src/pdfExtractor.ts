@@ -928,7 +928,7 @@ export const extractFromText = async (text: string, sourceName: string): Promise
                     processNumber: aiData.processNumber || '',
                     type: aiData.type || 'MANDADO DE PRISÃO',
                     category: (aiData.type && aiData.type.includes('BUSCA')) ? 'search' : 'prison',
-                    crime: aiData.crime || 'Outros',
+                    crime: normalizeCrimeName(aiData.crime || 'Outros'),
                     regime: aiData.regime || 'Outro',
                     issueDate: aiData.issueDate || new Date().toISOString().split('T')[0],
                     expirationDate: aiData.expirationDate || '',
@@ -957,7 +957,7 @@ export const extractFromText = async (text: string, sourceName: string): Promise
     const cpf = extractCPF(text);
     const birthDate = extractBirthDate(text);
     const processNumber = extractProcessNumber(text);
-    const { issueDate, expirationDate = new Date().toISOString().split('T')[0] } = extractDates(text);
+    const { issueDate, expirationDate = '' } = extractDates(text);
     const addresses = extractAddresses(text);
     const { type, category } = determineMandadoType(text);
     const crime = extractCrime(text);
